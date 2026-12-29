@@ -654,7 +654,7 @@ async function loadFeed(initialLoad = false) {
     }
 
     activities.sort((a, b) =>
-      new Date(a.date) - new Date(b.date)
+      new Date(b.date) - new Date(a.date)
     );
 
     feed.replaceChildren();
@@ -682,11 +682,7 @@ async function loadFeed(initialLoad = false) {
       });
     }
 
-    if (initialLoad || wasAtBottom) {
-      feed.scrollTop = feed.scrollHeight;
-    } else {
-      feed.scrollTop = oldScrollTop;
-    }
+	feed.scrollTop = oldScrollTop;
 
   } catch (error) {
     console.error("Feed loading error:", error);
