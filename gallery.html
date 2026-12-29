@@ -293,13 +293,18 @@ async function loadGallery() {
         media.src = fileData.signedUrl;
         media.alt = "Photo of a Buttercup kid heist";
         media.loading = "lazy";
-      } else {
-        media = document.createElement("video");
-        media.src = fileData.signedUrl;
-        media.controls = true;
-        media.preload = "metadata";
-        media.playsInline = true;
-      }
+		} else {
+			media = document.createElement("video");
+			media.src = fileData.signedUrl;
+			media.controls = true;
+			media.preload = "auto";
+			media.playsInline = true;
+			media.style.width = "100%";
+			media.style.maxHeight = "450px";
+			media.style.backgroundColor = "#000";
+			media.style.objectFit = "contain";
+			media.load();
+		}
 
       const info = document.createElement("div");
       info.className = "heist-info";
