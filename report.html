@@ -250,29 +250,33 @@ footer {
         Choose a steal type
       </div>
 
-      <div id="photo-section" hidden>
-        <label for="proof-photo">📸 Upload a photo of the kid steal</label>
-        <input
-          type="file"
-          id="proof-photo"
-          accept="image/*"
-        >
-        <p class="proof-note">
-          A photo is required for every kid steal.
-        </p>
-      </div>
+		<div id="proof-section" hidden>
+		  <label for="proof-file">📸🎥 Upload Proof (Required)</label>
+		  <input
+			type="file"
+			id="proof-file"
+			accept="image/*,video/*"
+			required
+		  >
+		  <p class="proof-note">
+			Upload a picture or video showing your steal.
+			Either format is accepted for kids and adults.
+		  </p>
+		</div>
 
-      <div id="video-section" hidden>
-        <label for="proof-video">🎥 Upload a video of the adult steal</label>
-        <input
-          type="file"
-          id="proof-video"
-          accept="video/*"
-        >
-        <p class="proof-note">
-          A video is required for every adult steal.
-        </p>
-      </div>
+		<div id="proof-section" hidden>
+		  <label for="proof-file">📸🎥 Upload Proof (Required)</label>
+		  <input
+			type="file"
+			id="proof-file"
+			accept="image/*,video/*"
+			required
+		  >
+		  <p class="proof-note">
+			Upload a picture or video showing your steal.
+			Either format is accepted for kids and adults.
+		  </p>
+		</div>
 
 		<label for="notes">💬 Additional Comments (Optional)</label>
 		<textarea
@@ -370,29 +374,20 @@ async function loadHouseholds() {
 // CHANGE STEAL TYPE
 document.getElementById("thief-type").addEventListener("change", function() {
   const type = this.value;
-
-  const photoSection = document.getElementById("photo-section");
-  const videoSection = document.getElementById("video-section");
-  const photoInput = document.getElementById("proof-photo");
-  const videoInput = document.getElementById("proof-video");
+  const proofSection = document.getElementById("proof-section");
+  const proofInput = document.getElementById("proof-file");
   const points = document.getElementById("points-display");
 
-  photoSection.hidden = type !== "kid";
-  videoSection.hidden = type !== "adult";
-
-  photoInput.required = type === "kid";
-  videoInput.required = type === "adult";
+  proofSection.hidden = !type;
+  proofInput.required = !!type;
+  proofInput.value = "";
 
   if (type === "kid") {
     points.textContent = "+2 POINTS";
-    videoInput.value = "";
   } else if (type === "adult") {
     points.textContent = "+4 POINTS";
-    photoInput.value = "";
   } else {
     points.textContent = "Choose a steal type";
-    photoInput.value = "";
-    videoInput.value = "";
   }
 });
 
@@ -406,9 +401,7 @@ async function submitHeist(event) {
   const householdId = document.getElementById("household").value;
   const thiefType = document.getElementById("thief-type").value;
   const notes = document.getElementById("notes")?.value.trim() || "";
-  const file = thiefType === "kid"
-    ? document.getElementById("proof-photo").files[0]
-    : document.getElementById("proof-video").files[0];
+  const file = document.getElementById("proof-file").files[0];
 
   if (!householdId || !thiefType || !file) {
     message.textContent = "Please complete all required fields and attach proof.";
@@ -417,12 +410,13 @@ async function submitHeist(event) {
 
   const expectedType = thiefType === "kid" ? "image/" : "video/";
 
-  if (!file.type.startsWith(expectedType)) {
-    message.textContent = thiefType === "kid"
-      ? "Please upload an image for a kid steal."
-      : "Please upload a video for an adult steal.";
-    return;
-  }
+	if (
+	  !file.type.startsWith("image/") &&
+	  !file.type.startsWith("video/")
+	) {
+	  message.textContent = "Please upload a picture or video as proof.";
+	  return;
+	}
 
   submitButton.disabled = true;
   message.textContent = "Uploading your proof...";
@@ -456,8 +450,7 @@ async function submitHeist(event) {
     if (reportError) throw reportError;
 
     document.getElementById("heist-form").reset();
-    document.getElementById("photo-section").hidden = true;
-    document.getElementById("video-section").hidden = true;
+	document.getElementById("proof-section").hidden = true;
     document.getElementById("points-display").textContent = "Choose a steal type";
 
     message.textContent =
