@@ -547,26 +547,29 @@ footer {
 
 
 
+
 <!-- ONESIGNAL PUSH NOTIFICATIONS -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
 
-	OneSignalDeferred.push(async function(OneSignal) {
-	  await OneSignal.init({
-		appId: "322a2323-bbad-4214-b6a6-6445ec627932",
-		safari_web_id: "web.onesignal.auto.2d55a779-27e1-4bb7-a896-7e19803bedb7",
-		serviceWorkerPath: "/buttercup/OneSignalSDKWorker.js",
-		serviceWorkerParam: {
-		  scope: "/buttercup/"
-		}
-	  });
-	});
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "322a2323-bbad-4214-b6a6-6445ec627932",
+      safari_web_id: "web.onesignal.auto.2d55a779-27e1-4bb7-a896-7e19803bedb7",
+      serviceWorkerPath: "/buttercup/OneSignalSDKWorker.js",
+      serviceWorkerParam: {
+        scope: "/buttercup/"
+      }
+    });
 
     const subscribeButton = document.getElementById("subscribe-button");
 
-    if (!subscribeButton) return;
+    if (!subscribeButton) {
+      console.warn("Subscribe button not found.");
+      return;
+    }
 
     function updateButton() {
       subscribeButton.textContent =
@@ -576,6 +579,11 @@ footer {
     }
 
     updateButton();
+
+    OneSignal.User.PushSubscription.addEventListener(
+      "change",
+      updateButton
+    );
 
     subscribeButton.addEventListener("click", async function() {
       subscribeButton.disabled = true;
