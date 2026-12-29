@@ -534,6 +534,7 @@ function displayChatMessage(message, householdName) {
 
 // DISPLAY APPROVED STEAL
 
+
 function displaySteal(steal, householdName, mediaUrl) {
   const card = document.createElement("article");
   card.className = "feed-item";
@@ -551,14 +552,29 @@ function displaySteal(steal, householdName, mediaUrl) {
 
   card.appendChild(title);
 
-  if (steal.thief_type === "kid") {
+  // Determine media type from the actual file extension
+  const fileExtension = steal.proof_path
+    .split(".")
+    .pop()
+    .toLowerCase();
+
+  const imageExtensions = [
+    "jpg", "jpeg", "png", "gif", "webp", "bmp"
+  ];
+
+  const videoExtensions = [
+    "mp4", "mov", "webm", "m4v", "ogg"
+  ];
+
+  if (imageExtensions.includes(fileExtension)) {
     const image = document.createElement("img");
     image.className = "feed-media";
     image.src = mediaUrl;
     image.alt = "Photo of Buttercup's adventure";
     image.loading = "lazy";
     card.appendChild(image);
-  } else {
+
+  } else if (videoExtensions.includes(fileExtension)) {
     const video = document.createElement("video");
     video.className = "feed-media";
     video.src = mediaUrl;
@@ -566,6 +582,10 @@ function displaySteal(steal, householdName, mediaUrl) {
     video.preload = "metadata";
     video.playsInline = true;
     card.appendChild(video);
+
+  } else {
+    console.error("Unsupported proof file type:", steal.proof_path);
+    return;
   }
 
   const points = document.createElement("div");
