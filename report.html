@@ -426,8 +426,7 @@ async function submitHeist(event) {
       .insert({
         household_id: householdId,
         thief_type: thiefType,
-        points: thiefType === "kid" ? 2 : 4,
-        status: "approved",
+		points: thiefType === "adult" && file.type.startsWith("video/") ? 4 : 2,        status: "approved",
         proof_path: filePath,
         notes: notes || null
       });
