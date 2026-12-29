@@ -2,562 +2,781 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neighborhood Chat - Buttercup's Adventures</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neighborhood Feed | Buttercup's Adventures</title>
 
-  <style>
-    :root {
-      --gold: #d5a33d;
-      --gold-light: #f0cf83;
-      --dark: #10151d;
-      --panel: #1b2430;
-      --text: #f5f2e9;
-      --muted: #a5adba;
-      --green: #8cbd91;
-    }
+<style>
+:root {
+  --gold: #d5a33d;
+  --gold-light: #f0cf83;
+  --dark: #10151d;
+  --panel: #1b2430;
+  --text: #f5f2e9;
+  --muted: #a5adba;
+}
 
-    * {
-      box-sizing: border-box;
-    }
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      background: var(--dark);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-    }
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
 
-    header {
-      text-align: center;
-      padding: 25px 15px;
-      border-bottom: 3px solid var(--gold);
-    }
+header {
+  text-align: center;
+  padding: 30px 15px;
+  border-bottom: 3px solid var(--gold);
+  background: linear-gradient(160deg, #263444, #10151d);
+}
 
-    h1 {
-      color: var(--gold-light);
-      margin: 0;
-      font-size: 2rem;
-    }
+h1 {
+  color: var(--gold-light);
+  margin: 0;
+  font-size: clamp(24px, 5vw, 34px);
+}
 
-    header p {
-      color: var(--muted);
-      margin-bottom: 0;
-    }
+header p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
 
-    nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 15px;
-      background: var(--panel);
-    }
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 15px;
+  background: var(--panel);
+}
 
-    nav a {
-      color: var(--gold-light);
-      text-decoration: none;
-      font-weight: bold;
-    }
+nav a {
+  color: var(--gold-light);
+  text-decoration: none;
+  font-weight: bold;
+}
 
-    nav a:hover {
-      text-decoration: underline;
-    }
+nav a:hover {
+  text-decoration: underline;
+}
 
-    main {
-      max-width: 850px;
-      margin: 25px auto;
-      padding: 0 15px;
-    }
+main {
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 0 15px;
+}
 
-    .panel {
-      background: var(--panel);
-      border: 1px solid #303b49;
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
+.panel {
+  background: var(--panel);
+  border: 1px solid #303b49;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
 
-    h2 {
-      color: var(--gold-light);
-      margin-top: 0;
-    }
+h2 {
+  color: var(--gold-light);
+  margin-top: 0;
+}
 
-    input,
-    textarea,
-    select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #465363;
-      border-radius: 6px;
-      background: var(--dark);
-      color: var(--text);
-      font: inherit;
-      margin-bottom: 12px;
-    }
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #465363;
+  border-radius: 6px;
+  background: var(--dark);
+  color: var(--text);
+  font: inherit;
+  margin-bottom: 12px;
+}
 
-    textarea {
-      resize: vertical;
-      min-height: 65px;
-    }
+textarea {
+  resize: vertical;
+  min-height: 65px;
+}
 
-    button {
-      background: var(--gold);
-      color: #10151d;
-      border: none;
-      border-radius: 6px;
-      padding: 12px 20px;
-      font-weight: bold;
-      font-size: 1rem;
-      cursor: pointer;
-    }
+button {
+  background: var(--gold);
+  color: #10151d;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+}
 
-    button:hover {
-      background: var(--gold-light);
-    }
+button:hover {
+  background: var(--gold-light);
+}
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-    #loginMessage,
-    #chatStatus {
-      color: var(--muted);
-      margin-top: 10px;
-    }
+#loginMessage,
+#feedStatus {
+  color: var(--muted);
+  margin-top: 10px;
+}
 
-    #chatArea {
-      display: none;
-    }
+#feedArea {
+  display: none;
+}
 
-    #messages {
-      height: 450px;
-      overflow-y: auto;
-      background: var(--dark);
-      border: 1px solid #303b49;
-      border-radius: 8px;
-      padding: 15px;
-      margin-bottom: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-anchor: none;
-    }
+#feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
-    .message {
-      background: var(--panel);
-      border: 1px solid #303b49;
-      border-radius: 8px;
-      padding: 12px;
-      overflow-wrap: anywhere;
-    }
+.feed-item {
+  background: var(--panel);
+  border: 1px solid #35404d;
+  border-radius: 10px;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
 
-    .message-header {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 7px;
-    }
+.feed-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 
-    .message-household {
-      color: var(--gold-light);
-      font-weight: bold;
-    }
+.feed-household {
+  color: var(--gold-light);
+  font-weight: bold;
+}
 
-    .message-time {
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
+.feed-time {
+  color: var(--muted);
+  font-size: 12px;
+}
 
-    .message-text {
-      white-space: pre-wrap;
-      line-height: 1.5;
-    }
+.feed-text {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
 
-    .send-area {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
-    }
+.feed-title {
+  color: var(--gold-light);
+  font-weight: bold;
+  margin-bottom: 8px;
+  font-size: 17px;
+}
 
-    .send-area textarea {
-      margin-bottom: 0;
-      flex: 1;
-    }
+.feed-points {
+  color: var(--gold-light);
+  font-weight: bold;
+  margin-top: 10px;
+}
 
-    .send-area button {
-      align-self: flex-end;
-    }
+.feed-notes {
+  margin-top: 10px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
 
-    @media (max-width: 550px) {
-      #messages {
-        height: 400px;
-      }
+.feed-media {
+  display: block;
+  width: 100%;
+  max-height: 450px;
+  object-fit: contain;
+  background: #080b10;
+  border-radius: 7px;
+  margin-top: 10px;
+}
 
-      .send-area {
-        flex-direction: column;
-      }
+.feed-message {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 10px;
+}
 
-      .send-area button {
-        width: 100%;
-      }
-    }
-  </style>
+.send-area {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.send-area textarea {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.send-area button {
+  align-self: flex-end;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 550px) {
+  .panel { padding: 16px; }
+
+  .send-area {
+    flex-direction: column;
+  }
+
+  .send-area button {
+    width: 100%;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <h1>💬 NEIGHBORHOOD CHAT</h1>
-    <p>What's happening around the neighborhood?</p>
-  </header>
+<header>
+  <h1>🐄 NEIGHBORHOOD FEED</h1>
+  <p>Messages, photos, videos, and Buttercup's adventures.</p>
+</header>
 
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="report.html">Report a Steal</a>
-    <a href="gallery.html">Steal History</a>
-    <a href="index.html#leaderboard">Leaderboard</a>
-  </nav>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="report.html">Report a Steal</a>
+  <a href="index.html#leaderboard">Leaderboard</a>
+</nav>
 
-  <main>
+<main>
 
-    <section class="panel" id="loginArea">
-      <h2>Enter the Chat</h2>
-      <p>Use the neighborhood password to join the conversation.</p>
+  <section class="panel" id="loginArea">
+    <h2>Enter the Neighborhood Feed</h2>
+    <p>Use the neighborhood password to join.</p>
 
-      <input
-        type="password"
-        id="password"
-        placeholder="Neighborhood password"
-      >
+    <input
+      type="password"
+      id="password"
+      placeholder="Neighborhood password"
+      autocomplete="current-password"
+    >
 
-      <button id="loginButton" onclick="login()">
-        Enter Chat
-      </button>
+    <button id="loginButton" onclick="login()">
+      Enter
+    </button>
 
-      <p id="loginMessage"></p>
-    </section>
+    <p id="loginMessage"></p>
+  </section>
 
-    <section id="chatArea">
+  <section id="feedArea">
 
-      <div class="panel">
-        <h2>Neighborhood Conversation</h2>
-        <p>Choose your household before sending a message.</p>
+    <section class="panel">
+      <h2>💬 Join the Conversation</h2>
+      <p>Choose your household before sending a message.</p>
 
-        <select id="householdSelect">
-          <option value="">Loading households...</option>
-        </select>
+      <select id="householdSelect">
+        <option value="">Loading households...</option>
+      </select>
+
+      <div class="send-area">
+        <textarea
+          id="messageInput"
+          maxlength="500"
+          placeholder="Write a message..."
+        ></textarea>
+
+        <button id="sendButton" onclick="sendMessage()">
+          Send
+        </button>
       </div>
 
-      <div class="panel">
-        <div id="messages">
-          <p>Loading messages...</p>
-        </div>
-
-        <div class="send-area">
-          <textarea
-            id="messageInput"
-            maxlength="500"
-            placeholder="Write a message..."
-          ></textarea>
-
-          <button id="sendButton" onclick="sendMessage()">
-            Send
-          </button>
-        </div>
-
-        <p id="chatStatus"></p>
-      </div>
-
+      <p id="feedStatus"></p>
     </section>
 
-  </main>
+    <section class="panel">
+      <h2>📜 Neighborhood Activity</h2>
+      <p style="color:var(--muted)">
+        Chat messages and successful steals appear together here.
+      </p>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <div id="feed">
+        <div class="feed-message">Loading neighborhood activity...</div>
+      </div>
+    </section>
 
-  <script>
-    const SUPABASE_URL = "https://jvpnbgvpfeymgwnnadhm.supabase.co";
+  </section>
 
-    const SUPABASE_KEY = "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
+</main>
 
-    const SUPABASE_EMAIL = "berries4webbs@gmail.com";
+<footer>
+  Buttercup's Adventures · Every steal has a story!
+</footer>
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    const loginArea = document.getElementById("loginArea");
-    const chatArea = document.getElementById("chatArea");
-    const messagesBox = document.getElementById("messages");
-    const messageInput = document.getElementById("messageInput");
-    const householdSelect = document.getElementById("householdSelect");
-    const loginMessage = document.getElementById("loginMessage");
-    const chatStatus = document.getElementById("chatStatus");
-    const loginButton = document.getElementById("loginButton");
-    const sendButton = document.getElementById("sendButton");
+<script>
+const SUPABASE_URL =
+  "https://jvpnbgvpfeymgwnnadhm.supabase.co";
 
-    let chatChannel = null;
-    let loadingMessages = false;
+const SUPABASE_KEY =
+  "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
 
-    // LOGIN
+const SUPABASE_EMAIL = "berries4webbs@gmail.com";
 
-    async function login() {
-      const password = document.getElementById("password").value;
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-      if (!password) {
-        loginMessage.textContent = "Please enter the password.";
-        return;
+const loginArea = document.getElementById("loginArea");
+const feedArea = document.getElementById("feedArea");
+const feed = document.getElementById("feed");
+const messageInput = document.getElementById("messageInput");
+const householdSelect = document.getElementById("householdSelect");
+const loginMessage = document.getElementById("loginMessage");
+const feedStatus = document.getElementById("feedStatus");
+const loginButton = document.getElementById("loginButton");
+const sendButton = document.getElementById("sendButton");
+
+let feedChannel = null;
+let loadingFeed = false;
+let reloadPending = false;
+
+
+// LOGIN
+
+async function login() {
+  const password = document.getElementById("password").value;
+
+  if (!password) {
+    loginMessage.textContent = "Please enter the password.";
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginMessage.textContent = "Logging in...";
+
+  const { error } = await db.auth.signInWithPassword({
+    email: SUPABASE_EMAIL,
+    password: password
+  });
+
+  loginButton.disabled = false;
+
+  if (error) {
+    loginMessage.textContent =
+      "Incorrect password. Please try again.";
+    return;
+  }
+
+  document.getElementById("password").value = "";
+  await startFeed();
+}
+
+
+// CHECK EXISTING LOGIN
+
+async function checkLogin() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    await startFeed();
+  }
+}
+
+
+// START FEED
+
+async function startFeed() {
+  loginArea.style.display = "none";
+  feedArea.style.display = "block";
+
+  await loadHouseholds();
+  await loadFeed(true);
+
+  if (feedChannel) {
+    await db.removeChannel(feedChannel);
+  }
+
+  feedChannel = db
+    .channel("neighborhood-feed")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "chat_messages"
+      },
+      () => {
+        loadFeed();
       }
-
-      loginButton.disabled = true;
-      loginMessage.textContent = "Logging in...";
-
-      const { error } = await db.auth.signInWithPassword({
-        email: SUPABASE_EMAIL,
-        password: password
-      });
-
-      loginButton.disabled = false;
-
-      if (error) {
-        loginMessage.textContent = "Incorrect password. Please try again.";
-        return;
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "heists"
+      },
+      () => {
+        loadFeed();
       }
-
-      document.getElementById("password").value = "";
-      await startChat();
-    }
-
-    // CHECK EXISTING LOGIN
-
-    async function checkLogin() {
-      const { data } = await db.auth.getSession();
-
-      if (data.session) {
-        await startChat();
-      }
-    }
-
-    // START CHAT
-
-    async function startChat() {
-      loginArea.style.display = "none";
-      chatArea.style.display = "block";
-
-      await loadHouseholds();
-      await loadMessages(true);
-
-      if (chatChannel) {
-        await db.removeChannel(chatChannel);
-      }
-
-      chatChannel = db
-        .channel("neighborhood-chat")
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "chat_messages"
-          },
-          async () => {
-            await loadMessages();
-          }
-        )
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            chatStatus.textContent = "You're connected to the neighborhood chat.";
-          } else if (status === "CHANNEL_ERROR") {
-            chatStatus.textContent = "Live updates are temporarily unavailable.";
-          }
-        });
-    }
-
-    // LOAD HOUSEHOLDS
-
-    async function loadHouseholds() {
-      const { data, error } = await db
-        .from("households")
-        .select("id, name")
-        .order("name");
-
-      if (error) {
-        householdSelect.innerHTML = "";
-        const option = document.createElement("option");
-        option.textContent = "Unable to load households";
-        householdSelect.appendChild(option);
-        console.error(error);
-        return;
-      }
-
-      householdSelect.innerHTML = "";
-
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = "Choose your household";
-      householdSelect.appendChild(placeholder);
-
-      data.forEach(household => {
-        const option = document.createElement("option");
-        option.value = household.id;
-        option.textContent = household.name;
-        householdSelect.appendChild(option);
-      });
-    }
-
-    // DISPLAY A MESSAGE
-
-    function displayMessage(message, householdName) {
-      const card = document.createElement("div");
-      card.className = "message";
-
-      const header = document.createElement("div");
-      header.className = "message-header";
-
-      const household = document.createElement("span");
-      household.className = "message-household";
-      household.textContent = householdName;
-
-      const time = document.createElement("span");
-      time.className = "message-time";
-
-      time.textContent = new Date(message.created_at).toLocaleString([], {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-      });
-
-      const text = document.createElement("div");
-      text.className = "message-text";
-      text.textContent = message.message;
-
-      header.appendChild(household);
-      header.appendChild(time);
-
-      card.appendChild(header);
-      card.appendChild(text);
-
-      messagesBox.appendChild(card);
-    }
-
-    // LOAD MESSAGES
-    // Only scroll to the bottom if the reader was already there.
-
-    async function loadMessages(initialLoad = false) {
-      if (loadingMessages) return;
-
-      loadingMessages = true;
-
-      const wasAtBottom =
-        messagesBox.scrollHeight -
-        messagesBox.scrollTop -
-        messagesBox.clientHeight < 60;
-
-      const { data, error } = await db
-        .from("chat_messages")
-        .select("id, message, created_at, household_id")
-        .order("created_at", { ascending: false })
-        .limit(100);
-
-      if (error) {
-        messagesBox.textContent = "Unable to load messages.";
-        console.error(error);
-        loadingMessages = false;
-        return;
-      }
-
-      const { data: households, error: householdError } = await db
-        .from("households")
-        .select("id, name");
-
-      if (householdError) {
-        console.error(householdError);
-      }
-
-      const names = {};
-
-      (households || []).forEach(household => {
-        names[household.id] = household.name;
-      });
-
-      messagesBox.replaceChildren();
-
-      if (!data || data.length === 0) {
-        messagesBox.textContent = "No messages yet. Start the conversation!";
-        loadingMessages = false;
-        return;
-      }
-
-      data.reverse().forEach(message => {
-        displayMessage(
-          message,
-          names[message.household_id] || "Neighbor"
-        );
-      });
-
-      if (initialLoad || wasAtBottom) {
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-      }
-
-      loadingMessages = false;
-    }
-
-    // SEND MESSAGE
-
-    async function sendMessage() {
-      const householdId = householdSelect.value;
-      const message = messageInput.value.trim();
-
-      if (!householdId) {
-        chatStatus.textContent = "Please choose your household first.";
-        return;
-      }
-
-      if (!message) {
-        chatStatus.textContent = "Please type a message first.";
-        return;
-      }
-
-      sendButton.disabled = true;
-      chatStatus.textContent = "Sending...";
-
-      const { error } = await db
-        .from("chat_messages")
-        .insert({
-          household_id: householdId,
-          message: message
-        });
-
-      sendButton.disabled = false;
-
-      if (error) {
-        chatStatus.textContent = "Message could not be sent. Please try again.";
-        console.error(error);
-        return;
-      }
-
-      messageInput.value = "";
-      chatStatus.textContent = "Message sent!";
-      messageInput.focus();
-    }
-
-    // ENTER SENDS; SHIFT + ENTER MAKES A NEW LINE
-
-    messageInput.addEventListener("keydown", function(event) {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
+    )
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        feedStatus.textContent =
+          "You're connected to the neighborhood feed.";
+      } else if (status === "CHANNEL_ERROR") {
+        feedStatus.textContent =
+          "Live updates are temporarily unavailable.";
       }
     });
+}
 
-    // START
 
-    checkLogin();
-  </script>
+// LOAD HOUSEHOLDS
+
+async function loadHouseholds() {
+  const { data, error } = await db
+    .from("households")
+    .select("id, name")
+    .order("name");
+
+  householdSelect.replaceChildren();
+
+  if (error) {
+    const option = document.createElement("option");
+    option.textContent = "Unable to load households";
+    householdSelect.appendChild(option);
+    console.error(error);
+    return;
+  }
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose your household";
+  householdSelect.appendChild(placeholder);
+
+  data.forEach(household => {
+    const option = document.createElement("option");
+    option.value = household.id;
+    option.textContent = household.name;
+    householdSelect.appendChild(option);
+  });
+}
+
+
+// FORMAT DATE
+
+function formatDate(date) {
+  return new Date(date).toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+
+// CREATE FEED HEADER
+
+function createHeader(householdName, date) {
+  const header = document.createElement("div");
+  header.className = "feed-header";
+
+  const household = document.createElement("span");
+  household.className = "feed-household";
+  household.textContent = householdName;
+
+  const time = document.createElement("span");
+  time.className = "feed-time";
+  time.textContent = formatDate(date);
+
+  header.append(household, time);
+
+  return header;
+}
+
+
+// DISPLAY CHAT MESSAGE
+
+function displayChatMessage(message, householdName) {
+  const card = document.createElement("article");
+  card.className = "feed-item";
+
+  card.appendChild(
+    createHeader(householdName, message.created_at)
+  );
+
+  const text = document.createElement("div");
+  text.className = "feed-text";
+  text.textContent = message.message;
+
+  card.appendChild(text);
+  feed.appendChild(card);
+}
+
+
+// DISPLAY APPROVED STEAL
+
+function displaySteal(steal, householdName, mediaUrl) {
+  const card = document.createElement("article");
+  card.className = "feed-item";
+
+  card.appendChild(
+    createHeader(householdName, steal.approved_at)
+  );
+
+  const title = document.createElement("div");
+  title.className = "feed-title";
+  title.textContent =
+    steal.thief_type === "kid"
+      ? "📸 Kid Steal"
+      : "🎥 Adult Steal";
+
+  card.appendChild(title);
+
+  if (steal.thief_type === "kid") {
+    const image = document.createElement("img");
+    image.className = "feed-media";
+    image.src = mediaUrl;
+    image.alt = "Photo of Buttercup's adventure";
+    image.loading = "lazy";
+    card.appendChild(image);
+  } else {
+    const video = document.createElement("video");
+    video.className = "feed-media";
+    video.src = mediaUrl;
+    video.controls = true;
+    video.preload = "metadata";
+    video.playsInline = true;
+    card.appendChild(video);
+  }
+
+  const points = document.createElement("div");
+  points.className = "feed-points";
+  points.textContent = "+" + steal.points + " POINTS";
+  card.appendChild(points);
+
+  if (steal.notes) {
+    const notes = document.createElement("div");
+    notes.className = "feed-notes";
+    notes.textContent = steal.notes;
+    card.appendChild(notes);
+  }
+
+  feed.appendChild(card);
+}
+
+
+// LOAD ALL ACTIVITY
+
+async function loadFeed(initialLoad = false) {
+  if (loadingFeed) {
+    reloadPending = true;
+    return;
+  }
+
+  loadingFeed = true;
+
+  const wasAtBottom =
+    feed.scrollHeight -
+    feed.scrollTop -
+    feed.clientHeight < 60;
+
+  const oldScrollTop = feed.scrollTop;
+
+  try {
+    const [chatResult, stealResult, householdResult] =
+      await Promise.all([
+        db
+          .from("chat_messages")
+          .select("id, message, created_at, household_id")
+          .order("created_at", { ascending: false })
+          .limit(100),
+
+        db
+          .from("heists")
+          .select("id, household_id, thief_type, points, approved_at, proof_path, notes")
+          .eq("status", "approved")
+          .not("proof_path", "is", null)
+          .order("approved_at", { ascending: false })
+          .limit(100),
+
+        db
+          .from("households")
+          .select("id, name")
+      ]);
+
+    if (chatResult.error) throw chatResult.error;
+    if (stealResult.error) throw stealResult.error;
+    if (householdResult.error) throw householdResult.error;
+
+    const names = {};
+
+    householdResult.data.forEach(household => {
+      names[household.id] = household.name;
+    });
+
+    const activities = [];
+
+    (chatResult.data || []).forEach(message => {
+      activities.push({
+        type: "chat",
+        date: message.created_at,
+        data: message
+      });
+    });
+
+    for (const steal of stealResult.data || []) {
+      if (!steal.approved_at || !steal.proof_path) continue;
+
+      const { data: fileData, error: fileError } =
+        await db.storage
+          .from("heist-proof")
+          .createSignedUrl(steal.proof_path, 3600);
+
+      if (fileError || !fileData?.signedUrl) {
+        console.error("Could not load approved evidence:", fileError);
+        continue;
+      }
+
+      activities.push({
+        type: "steal",
+        date: steal.approved_at,
+        data: steal,
+        mediaUrl: fileData.signedUrl
+      });
+    }
+
+    activities.sort((a, b) =>
+      new Date(a.date) - new Date(b.date)
+    );
+
+    feed.replaceChildren();
+
+    if (activities.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "feed-message";
+      empty.textContent =
+        "No activity yet. Start the conversation!";
+      feed.appendChild(empty);
+    } else {
+      activities.forEach(activity => {
+        const householdName =
+          names[activity.data.household_id] || "Neighbor";
+
+        if (activity.type === "chat") {
+          displayChatMessage(activity.data, householdName);
+        } else {
+          displaySteal(
+            activity.data,
+            householdName,
+            activity.mediaUrl
+          );
+        }
+      });
+    }
+
+    if (initialLoad || wasAtBottom) {
+      feed.scrollTop = feed.scrollHeight;
+    } else {
+      feed.scrollTop = oldScrollTop;
+    }
+
+  } catch (error) {
+    console.error("Feed loading error:", error);
+
+    if (feed.children.length === 0) {
+      feed.textContent =
+        "Unable to load neighborhood activity. Please try again.";
+    }
+
+  } finally {
+    loadingFeed = false;
+
+    if (reloadPending) {
+      reloadPending = false;
+      loadFeed();
+    }
+  }
+}
+
+
+// SEND MESSAGE
+
+async function sendMessage() {
+  const householdId = householdSelect.value;
+  const message = messageInput.value.trim();
+
+  if (!householdId) {
+    feedStatus.textContent =
+      "Please choose your household first.";
+    return;
+  }
+
+  if (!message) {
+    feedStatus.textContent =
+      "Please type a message first.";
+    return;
+  }
+
+  sendButton.disabled = true;
+  feedStatus.textContent = "Sending...";
+
+  const { error } = await db
+    .from("chat_messages")
+    .insert({
+      household_id: householdId,
+      message: message
+    });
+
+  sendButton.disabled = false;
+
+  if (error) {
+    feedStatus.textContent =
+      "Message could not be sent. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  messageInput.value = "";
+  feedStatus.textContent = "Message sent!";
+  messageInput.focus();
+
+  await loadFeed();
+}
+
+
+// ENTER SENDS; SHIFT + ENTER MAKES A NEW LINE
+
+messageInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+
+// PASSWORD ENTER KEY
+
+document.getElementById("password")
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      login();
+    }
+  });
+
+
+// START
+
+checkLogin();
+
+</script>
 
 </body>
 </html>
