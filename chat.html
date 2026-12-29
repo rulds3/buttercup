@@ -298,9 +298,17 @@ footer {
     <section class="panel">
       <h2>📜 Neighborhood Activity</h2>
 
-      <div id="feed">
-        <div class="feed-message">Loading neighborhood activity...</div>
-      </div>
+		<div id="feed">
+		  <div class="feed-message">Loading neighborhood activity...</div>
+		</div>
+
+		<div id="older-loading" class="feed-message" hidden>
+		  Loading older activity...
+		</div>
+
+		<div id="feed-end" class="feed-message" hidden>
+		  You've reached the beginning of the neighborhood feed.
+		</div>
     </section>
 
   </section>
@@ -340,6 +348,13 @@ const sendButton = document.getElementById("sendButton");
 let feedChannel = null;
 let loadingFeed = false;
 let reloadPending = false;
+
+const PAGE_SIZE = 20;
+let chatOffset = 0;
+let stealOffset = 0;
+let hasMoreChat = true;
+let hasMoreSteals = true;
+let loadingOlder = false;
 
 
 // LOGIN
@@ -407,7 +422,7 @@ async function startFeed() {
         table: "chat_messages"
       },
       () => {
-        loadFeed();
+        loadFeed(true);
       }
     )
     .on(
@@ -418,7 +433,7 @@ async function startFeed() {
         table: "heists"
       },
       () => {
-        loadFeed();
+        loadFeed(true);
       }
     )
     .subscribe((status) => {
@@ -569,42 +584,59 @@ function displaySteal(steal, householdName, mediaUrl) {
 }
 
 
-// LOAD ALL ACTIVITY
+// LOAD PAGINATED ACTIVITY
 
-async function loadFeed(initialLoad = false) {
+async function loadFeed(initialLoad = false, loadOlder = false) {
   if (loadingFeed) {
-    reloadPending = true;
+    if (initialLoad) reloadPending = true;
     return;
   }
 
   loadingFeed = true;
 
-  const wasAtBottom =
-    feed.scrollHeight -
-    feed.scrollTop -
-    feed.clientHeight < 60;
+  const olderLoading = document.getElementById("older-loading");
+  const feedEnd = document.getElementById("feed-end");
 
-  const oldScrollTop = feed.scrollTop;
+  if (initialLoad) {
+    chatOffset = 0;
+    stealOffset = 0;
+    hasMoreChat = true;
+    hasMoreSteals = true;
+    feed.replaceChildren();
+    feedEnd.hidden = true;
+  }
+
+  if (loadOlder) {
+    olderLoading.hidden = false;
+  }
 
   try {
+    const chatStart = loadOlder ? chatOffset : 0;
+    const stealStart = loadOlder ? stealOffset : 0;
+
+    const chatEnd = loadOlder
+      ? chatStart + PAGE_SIZE - 1
+      : Math.max(chatOffset, PAGE_SIZE) - 1;
+
+    const stealEnd = loadOlder
+      ? stealStart + PAGE_SIZE - 1
+      : Math.max(stealOffset, PAGE_SIZE) - 1;
+
     const [chatResult, stealResult, householdResult] =
       await Promise.all([
-        db
-          .from("chat_messages")
+        db.from("chat_messages")
           .select("id, message, created_at, household_id")
           .order("created_at", { ascending: false })
-          .limit(100),
+          .range(chatStart, chatEnd),
 
-        db
-          .from("heists")
+        db.from("heists")
           .select("id, household_id, thief_type, points, approved_at, proof_path, notes")
           .eq("status", "approved")
           .not("proof_path", "is", null)
           .order("approved_at", { ascending: false })
-          .limit(100),
+          .range(stealStart, stealEnd),
 
-        db
-          .from("households")
+        db.from("households")
           .select("id, name")
       ]);
 
@@ -612,15 +644,25 @@ async function loadFeed(initialLoad = false) {
     if (stealResult.error) throw stealResult.error;
     if (householdResult.error) throw householdResult.error;
 
-    const names = {};
+    if (loadOlder) {
+      chatOffset += chatResult.data.length;
+      stealOffset += stealResult.data.length;
+    } else {
+      chatOffset = Math.max(chatOffset, chatResult.data.length);
+      stealOffset = Math.max(stealOffset, stealResult.data.length);
+    }
 
-    householdResult.data.forEach(household => {
-      names[household.id] = household.name;
+    hasMoreChat = chatResult.data.length === PAGE_SIZE;
+    hasMoreSteals = stealResult.data.length === PAGE_SIZE;
+
+    const names = {};
+    householdResult.data.forEach(h => {
+      names[h.id] = h.name;
     });
 
     const activities = [];
 
-    (chatResult.data || []).forEach(message => {
+    chatResult.data.forEach(message => {
       activities.push({
         type: "chat",
         date: message.created_at,
@@ -628,39 +670,41 @@ async function loadFeed(initialLoad = false) {
       });
     });
 
-    for (const steal of stealResult.data || []) {
-      if (!steal.approved_at || !steal.proof_path) continue;
+    const stealActivities = await Promise.all(
+      stealResult.data.map(async steal => {
+        if (!steal.approved_at || !steal.proof_path) return null;
 
-      const { data: fileData, error: fileError } =
-        await db.storage
+        const { data, error } = await db.storage
           .from("heist-proof")
           .createSignedUrl(steal.proof_path, 3600);
 
-      if (fileError || !fileData?.signedUrl) {
-        console.error("Could not load approved evidence:", fileError);
-        continue;
-      }
+        if (error || !data?.signedUrl) {
+          console.error("Could not load evidence:", error);
+          return null;
+        }
 
-      activities.push({
-        type: "steal",
-        date: steal.approved_at,
-        data: steal,
-        mediaUrl: fileData.signedUrl
-      });
-    }
+        return {
+          type: "steal",
+          date: steal.approved_at,
+          data: steal,
+          mediaUrl: data.signedUrl
+        };
+      })
+    );
+
+    activities.push(...stealActivities.filter(Boolean));
 
     activities.sort((a, b) =>
       new Date(b.date) - new Date(a.date)
     );
 
-    feed.replaceChildren();
+    if (initialLoad) {
+      feed.replaceChildren();
+    }
 
-    if (activities.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "feed-message";
-      empty.textContent =
-        "No activity yet. Start the conversation!";
-      feed.appendChild(empty);
+    if (activities.length === 0 && initialLoad) {
+      feed.innerHTML =
+        '<div class="feed-message">No activity yet. Start the conversation!</div>';
     } else {
       activities.forEach(activity => {
         const householdName =
@@ -678,25 +722,39 @@ async function loadFeed(initialLoad = false) {
       });
     }
 
-	feed.scrollTop = oldScrollTop;
+    feedEnd.hidden = hasMoreChat || hasMoreSteals;
 
   } catch (error) {
     console.error("Feed loading error:", error);
-
-    if (feed.children.length === 0) {
-      feed.textContent =
-        "Unable to load neighborhood activity. Please try again.";
-    }
-
+    feedStatus.textContent =
+      "Unable to load neighborhood activity. Please try again.";
   } finally {
     loadingFeed = false;
+    olderLoading.hidden = true;
 
     if (reloadPending) {
       reloadPending = false;
-      loadFeed();
+      loadFeed(true);
     }
   }
 }
+
+
+// LOAD OLDER ACTIVITY WHEN SCROLLING DOWN
+
+window.addEventListener("scroll", () => {
+  const nearBottom =
+    window.innerHeight + window.scrollY >=
+    document.documentElement.scrollHeight - 300;
+
+  if (
+    nearBottom &&
+    !loadingFeed &&
+    (hasMoreChat || hasMoreSteals)
+  ) {
+    loadFeed(false, true);
+  }
+});
 
 
 // SEND MESSAGE
@@ -740,7 +798,7 @@ async function sendMessage() {
   feedStatus.textContent = "Message sent!";
   messageInput.focus();
 
-  await loadFeed();
+  await loadFeed(true);
 }
 
 
