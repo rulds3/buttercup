@@ -546,6 +546,7 @@ footer {
 </footer>
 
 
+
 <!-- ONESIGNAL PUSH NOTIFICATIONS -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 
@@ -555,9 +556,10 @@ footer {
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "322a2323-bbad-4214-b6a6-6445ec627932",
-      serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+      safari_web_id: "web.onesignal.auto.2d55a779-27e1-4bb7-a896-7e19803bedb7",
+      serviceWorkerPath: "OneSignalSDKWorker.js",
       serviceWorkerParam: {
-        scope: "/buttercup/push/onesignal/"
+        scope: "/buttercup/"
       }
     });
 
@@ -566,11 +568,10 @@ footer {
     if (!subscribeButton) return;
 
     function updateButton() {
-      if (OneSignal.User.PushSubscription.optedIn) {
-        subscribeButton.textContent = "✓ NOTIFICATIONS ON — TURN OFF";
-      } else {
-        subscribeButton.textContent = "🔔 TURN ON NOTIFICATIONS";
-      }
+      subscribeButton.textContent =
+        OneSignal.User.PushSubscription.optedIn
+          ? "✓ NOTIFICATIONS ON — TURN OFF"
+          : "🔔 TURN ON NOTIFICATIONS";
     }
 
     updateButton();
@@ -596,6 +597,7 @@ footer {
     });
   });
 </script>
+
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
