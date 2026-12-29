@@ -473,10 +473,6 @@ footer {
 
   <section class="section" id="leaderboard">
     <h2>🏆 SEASON LEADERBOARD</h2>
-    <p style="color:var(--muted)">
-      Every successful steal earns points.
-      Who will come out on top?
-    </p>
 
     <div id="leaderboard-list"></div>
   </section>
@@ -712,6 +708,7 @@ async function showLocation() {
 
   document.getElementById("location-locked").hidden = true;
   document.getElementById("location-unlocked").hidden = false;
+  await loadLatestHeist();
 }
 
 
@@ -852,7 +849,6 @@ async function loadLatestHeist() {
 // START THE WEBSITE
 loadLeaderboard();
 checkExistingLogin();
-loadLatestHeist();
 
 
 </script>
