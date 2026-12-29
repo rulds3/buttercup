@@ -264,20 +264,6 @@ footer {
 		  </p>
 		</div>
 
-		<div id="proof-section" hidden>
-		  <label for="proof-file">📸🎥 Upload Proof (Required)</label>
-		  <input
-			type="file"
-			id="proof-file"
-			accept="image/*,video/*"
-			required
-		  >
-		  <p class="proof-note">
-			Upload a picture or video showing your steal.
-			Either format is accepted for kids and adults.
-		  </p>
-		</div>
-
 		<label for="notes">💬 Additional Comments (Optional)</label>
 		<textarea
 		  id="notes"
@@ -408,7 +394,6 @@ async function submitHeist(event) {
     return;
   }
 
-  const expectedType = thiefType === "kid" ? "image/" : "video/";
 
 	if (
 	  !file.type.startsWith("image/") &&
@@ -457,12 +442,14 @@ async function submitHeist(event) {
       "🐄 Steal submitted!";
 
   } catch (error) {
-    console.error(error);
-    message.textContent =
-      "Something went wrong. Please try again or contact the game organizer.";
-  }
+    console.error("Steal submission error:", error);
 
-  submitButton.disabled = false;
+    message.textContent =
+      "Something went wrong: " + (error.message || "Please try again.");
+
+  } finally {
+    submitButton.disabled = false;
+  }
 }
 
 // BUTTON EVENTS
