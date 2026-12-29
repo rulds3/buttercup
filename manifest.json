@@ -1,0 +1,11 @@
+
+{
+  "name": "Buttercup's Adventures",
+  "short_name": "Buttercup",
+  "description": "The neighborhood game where everyone can join the adventure!",
+  "start_url": "/buttercup/",
+  "scope": "/buttercup/",
+  "display": "standalone",
+  "background_color": "#10151d",
+  "theme_color": "#10151d"
+}

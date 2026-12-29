@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buttercup's Adventures</title>
 
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#10151d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buttercup">
+
 <style>
 :root {
   --gold: #d5a33d;
@@ -791,6 +796,16 @@ checkExistingLogin();
 loadLatestHeist();
 
 
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Buttercup app is ready!"))
+        .catch(error => console.error("App setup failed:", error));
+    });
+  }
 </script>
 
 </body>
