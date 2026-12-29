@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heist History | Buttercup's Adventures</title>
+
+<style>
+:root {
+  --gold: #d5a33d;
+  --gold-light: #f0cf83;
+  --dark: #10151d;
+  --panel: #1b2430;
+  --text: #f5f2e9;
+  --muted: #a5adba;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  text-align: center;
+  padding: 45px 20px 30px;
+  background: linear-gradient(160deg, #263444, #10151d);
+  border-bottom: 2px solid var(--gold);
+}
+
+.cow { font-size: 65px; }
+
+h1 {
+  margin: 5px 0;
+  color: var(--gold-light);
+  font-size: clamp(26px, 6vw, 42px);
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: var(--muted);
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px;
+  background: #151d27;
+}
+
+nav a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+nav a:hover {
+  background: var(--gold);
+  color: var(--dark);
+}
+
+.container {
+  width: min(1000px, 92%);
+  margin: 35px auto;
+}
+
+.section {
+  background: var(--panel);
+  border: 1px solid #303b49;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  color: var(--gold-light);
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.description {
+  color: var(--muted);
+}
+
+.button {
+  display: inline-block;
+  background: var(--gold);
+  color: #171a1d;
+  text-decoration: none;
+  padding: 12px 20px;
+  border-radius: 7px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.button:hover {
+  background: var(--gold-light);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.heist-card {
+  background: #222d38;
+  border: 1px solid #35404d;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.heist-card img,
+.heist-card video {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  background: #10151d;
+}
+
+.heist-info {
+  padding: 17px;
+}
+
+.heist-info h3 {
+  margin: 0 0 8px;
+  color: var(--gold-light);
+  font-size: 19px;
+}
+
+.heist-points {
+  color: var(--gold-light);
+  font-weight: bold;
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+.heist-date {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.heist-notes {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.message {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 10px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 550px) {
+  .section { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="cow">🐄</div>
+  <h1>HEIST HISTORY</h1>
+  <div class="subtitle">THE GREAT BUTTERCUP ADVENTURES</div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="index.html#leaderboard">Leaderboard</a>
+  <a href="report.html">Report a Heist</a>
+</nav>
+
+<main class="container">
+
+  <section class="section">
+    <h2>📸 THE WALL OF FAME</h2>
+
+    <p class="description">
+      Every successful heist deserves to be remembered!
+      Browse the photos and videos of Buttercup's adventures.
+    </p>
+
+    <button class="button" id="refresh-button">
+      ↻ REFRESH HISTORY
+    </button>
+  </section>
+
+  <section class="section">
+    <div id="gallery-message" class="message">
+      Loading Buttercup's adventures...
+    </div>
+
+    <div id="gallery-grid" class="gallery-grid"></div>
+  </section>
+
+</main>
+
+<footer>
+  Buttercup's Adventures · Every heist has a story!
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://jvpnbgvpfeymgwnnadhm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// LOAD APPROVED HEISTS
+async function loadGallery() {
+  const gallery = document.getElementById("gallery-grid");
+  const message = document.getElementById("gallery-message");
+  const refreshButton = document.getElementById("refresh-button");
+
+  gallery.replaceChildren();
+  message.textContent = "Loading Buttercup's adventures...";
+  refreshButton.disabled = true;
+
+  try {
+    // GET APPROVED HEISTS
+    const { data: heists, error } = await db
+      .from("heists")
+      .select("id, household_id, thief_type, points, approved_at, proof_path, notes")
+      .eq("status", "approved")
+      .order("approved_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!heists || heists.length === 0) {
+      message.textContent =
+        "No approved heists yet. Buttercup's adventures are just beginning!";
+      return;
+    }
+
+    // GET HOUSEHOLD NAMES
+    const { data: households, error: householdError } = await db
+      .from("households")
+      .select("id, name");
+
+    if (householdError) throw householdError;
+
+    const householdNames = {};
+    households.forEach(household => {
+      householdNames[household.id] = household.name;
+    });
+
+    let displayed = 0;
+
+    // BUILD EACH GALLERY CARD
+    for (const heist of heists) {
+      if (!heist.proof_path) continue;
+
+      // CREATE A TEMPORARY SECURE VIEWING LINK
+      const { data: fileData, error: fileError } = await db.storage
+        .from("heist-proof")
+        .createSignedUrl(heist.proof_path, 3600);
+
+      if (fileError || !fileData?.signedUrl) {
+        console.error("Could not load heist proof:", fileError);
+        continue;
+      }
+
+      const card = document.createElement("article");
+      card.className = "heist-card";
+
+      let media;
+
+      if (heist.thief_type === "kid") {
+        media = document.createElement("img");
+        media.src = fileData.signedUrl;
+        media.alt = "Photo of a Buttercup kid heist";
+        media.loading = "lazy";
+      } else {
+        media = document.createElement("video");
+        media.src = fileData.signedUrl;
+        media.controls = true;
+        media.preload = "metadata";
+        media.playsInline = true;
+      }
+
+      const info = document.createElement("div");
+      info.className = "heist-info";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        heist.thief_type === "kid" ? "📸 Kid Heist" : "🎥 Adult Heist";
+
+      const household = document.createElement("div");
+      household.textContent =
+        householdNames[heist.household_id] || "Unknown household";
+
+      const points = document.createElement("div");
+      points.className = "heist-points";
+      points.textContent = "+" + heist.points + " POINTS";
+
+      const date = document.createElement("div");
+      date.className = "heist-date";
+      date.textContent = heist.approved_at
+        ? new Date(heist.approved_at).toLocaleString()
+        : "Date unavailable";
+
+      info.append(title, household, points, date);
+
+      if (heist.notes) {
+        const notes = document.createElement("p");
+        notes.className = "heist-notes";
+        notes.textContent = heist.notes;
+        info.appendChild(notes);
+      }
+
+      card.append(media, info);
+      gallery.appendChild(card);
+      displayed++;
+    }
+
+    message.textContent = displayed > 0
+      ? "Showing " + displayed + " successful heist" +
+        (displayed === 1 ? "." : "s.")
+      : "No viewable heist evidence found yet.";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      "Couldn't load the heist history. Please try again.";
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+// REFRESH BUTTON
+document.getElementById("refresh-button")
+  .addEventListener("click", loadGallery);
+
+// START PAGE
+loadGallery();
+</script>
+
+</body>
+</html>

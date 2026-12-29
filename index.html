@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buttercup's Adventures</title>
+
+<style>
+:root {
+  --gold: #d5a33d;
+  --gold-light: #f0cf83;
+  --dark: #10151d;
+  --panel: #1b2430;
+  --text: #f5f2e9;
+  --muted: #a5adba;
+  --green: #8cbd91;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  text-align: center;
+  padding: 55px 20px 35px;
+  background: linear-gradient(160deg, #263444, #10151d);
+  border-bottom: 2px solid var(--gold);
+}
+
+.cow {
+  font-size: 75px;
+}
+
+h1 {
+  margin: 5px 0;
+  color: var(--gold-light);
+  font-size: clamp(30px, 6vw, 48px);
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: var(--muted);
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+.season {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 7px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 30px;
+  color: var(--gold-light);
+  font-size: 13px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px;
+  background: #151d27;
+}
+
+nav a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+nav a:hover {
+  background: var(--gold);
+  color: var(--dark);
+}
+
+.container {
+  width: min(950px, 92%);
+  margin: 35px auto;
+}
+
+.section {
+  background: var(--panel);
+  border: 1px solid #303b49;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  color: var(--gold-light);
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.cow-location {
+  text-align: center;
+  border: 1px solid var(--gold);
+  background: #222d38;
+}
+
+.location-name {
+  font-size: 28px;
+  font-weight: bold;
+  margin: 12px 0 4px;
+}
+
+.address {
+  color: var(--green);
+  font-size: 16px;
+}
+
+#location-password {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 15px auto 5px;
+  padding: 12px;
+  border-radius: 7px;
+  border: 1px solid #526071;
+  background: #10151d;
+  color: white;
+  font-size: 16px;
+  text-align: center;
+}
+
+#location-password:focus {
+  outline: 2px solid var(--gold);
+}
+
+#location-unlocked[hidden] {
+  display: none;
+}
+
+.updated {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.button {
+  display: inline-block;
+  background: var(--gold);
+  color: #171a1d;
+  text-decoration: none;
+  padding: 13px 22px;
+  border-radius: 7px;
+  font-weight: bold;
+  margin-top: 12px;
+  transition: 0.2s;
+}
+
+.button:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+}
+
+.button-secondary {
+  background: #344252;
+  color: var(--text);
+}
+
+.cow-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.cow-actions .button {
+  min-width: 190px;
+  margin-top: 0;
+}
+
+@media (max-width: 450px) {
+  .cow-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cow-actions .button {
+    width: 100%;
+    max-width: 280px;
+  }
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 45px 1fr 55px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 5px;
+  border-bottom: 1px solid #35404d;
+}
+
+.leaderboard-row:first-child {
+  background: rgba(213, 163, 61, 0.08);
+  border-radius: 6px;
+}
+
+.leaderboard-row:first-child .household {
+  color: var(--gold-light);
+}
+
+.rank {
+  font-size: 20px;
+}
+
+.household {
+  font-weight: bold;
+}
+
+.points {
+  text-align: right;
+  color: var(--gold-light);
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.bar-background {
+  background: #35404d;
+  height: 7px;
+  border-radius: 10px;
+  margin-top: 7px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 10px;
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.rule-card {
+  background: #222d38;
+  padding: 18px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.rule-points {
+  font-size: 32px;
+  color: var(--gold-light);
+  font-weight: bold;
+}
+
+.rules-list {
+  padding-left: 25px;
+  margin: 15px 0 0;
+}
+
+.rules-list li {
+  padding: 10px 5px;
+  border-bottom: 1px solid #35404d;
+  padding-left: 8px;
+}
+
+.rules-list li:last-child {
+  border-bottom: none;
+}
+
+.rules-list strong {
+  color: var(--gold-light);
+}
+
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 550px) {
+  .section {
+    padding: 18px;
+  }
+
+  .rules {
+    grid-template-columns: 1fr;
+  }
+
+  .leaderboard-row {
+    grid-template-columns: 35px 1fr 45px;
+    gap: 8px;
+  }
+}
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  margin: 15px auto 5px;
+}
+
+.password-wrapper input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+#toggle-password {
+  background: #344252;
+  color: white;
+  border: 1px solid #526071;
+  border-radius: 7px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+/* WHERE'S BUTTERCUP LAYOUT */
+
+.location-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.location-panel {
+  text-align: center;
+  border: 1px solid var(--gold);
+  background: #222d38;
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.latest-heist {
+  background: #10151d;
+  border: 1px solid #303b49;
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+  min-width: 0;
+}
+
+.latest-heist img,
+.latest-heist video {
+  width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  border-radius: 7px;
+}
+
+.latest-heist p {
+  color: var(--muted);
+}
+
+.game-actions {
+  text-align: center;
+}
+
+.game-actions .cow-actions {
+  margin-top: 10px;
+}
+
+@media (max-width: 650px) {
+  .location-layout {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="cow">🐄</div>
+  <h1>BUTTERCUP'S ADVENTURES</h1>
+  <div class="season">🏆 2026 SEASON · CURRENTLY ACTIVE<br>Dec 20, 3:00 PM - Dec 31, 5:00 PM</div>
+</header>
+
+<nav>
+  <a href="#leaderboard">Leaderboard</a>
+  <a href="#rules">Rules</a>
+</nav>
+
+<main class="container">
+
+
+<!-- CURRENT LOCATION -->
+
+<section class="section" id="location">
+  <h2 style="text-align:center;">🐄 WHERE'S BUTTERCUP?</h2>
+
+  <div class="location-layout">
+
+    <!-- PASSWORD-PROTECTED LOCATION -->
+    <div class="location-panel">
+
+      <div id="location-locked">
+        <p>Buttercup's current location is password protected.</p>
+
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="location-password"
+            placeholder="Enter neighborhood password"
+            autocomplete="current-password"
+          >
+
+          <button type="button" id="toggle-password">
+            Show
+          </button>
+        </div>
+
+        <button class="button" id="unlock-location">
+          🔓 REVEAL LOCATION
+        </button>
+
+        <p id="login-message" class="updated"></p>
+      </div>
+
+      <div id="location-unlocked" hidden>
+        <div class="location-name" id="cow-holder"></div>
+        <div class="address" id="cow-address"></div>
+        <div class="updated" id="location-updated"></div>
+
+        <button class="button button-secondary" id="lock-location">
+          🔒 HIDE LOCATION
+        </button>
+      </div>
+
+    </div>
+
+    <!-- LATEST HEIST PHOTO OR VIDEO -->
+    <div class="latest-heist" id="latest-heist">
+      <h3>📸 LATEST HEIST</h3>
+      <p id="latest-heist-message">Loading latest heist...</p>
+      <div id="latest-heist-media"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- GAME ACTIONS -->
+
+<section class="section game-actions">
+  <h2>🐄 WHAT'S NEXT?</h2>
+
+  <div class="cow-actions">
+    <a href="report.html" class="button">
+      🐄 REPORT A STEAL
+    </a>
+
+    <a href="gallery.html" class="button button-secondary">
+      📸 STEAL HISTORY
+    </a>
+  </div>
+</section>
+
+
+  <!-- LEADERBOARD -->
+
+  <section class="section" id="leaderboard">
+    <h2>🏆 SEASON LEADERBOARD</h2>
+    <p style="color:var(--muted)">
+      Every successful steal earns points.
+      Who will come out on top?
+    </p>
+
+    <div id="leaderboard-list"></div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+
+  <section class="section" style="text-align:center">
+    <h2>🔔 NEVER MISS A STEAL</h2>
+    <p>
+      Get notified whenever Buttercup changes hands!
+    </p>
+
+    <button class="button" disabled>
+      NOTIFICATIONS COMING SOON
+    </button>
+  </section>
+
+  <!-- RULES -->
+
+  <section class="section" id="rules">
+    <h2>📜 THE RULES OF THE GAME</h2>
+
+    <div class="rules">
+      <div class="rule-card">
+        <div class="rule-points">+1</div>
+        <strong>Kid Steal</strong>
+        <p>When a kid successfully steals Buttercup.</p>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-points">+2</div>
+        <strong>Adult Steal</strong>
+        <p>When an adult successfully steals Buttercup.</p>
+      </div>
+    </div>
+
+<ol class="rules-list">
+    <li>
+	  Buttercup must be seen in your front yard, be easy to unplug so there is no damage, and NO blocking her with items.
+    </li>
+
+    <li>
+      Stealing is allowed from 6 AM-midnight.
+    </li>
+
+    <li>
+      Children must be accompanied by someone 16 years or older when stealing.  Make it a family affair.
+    </li>
+
+    <li>
+      Submit your theft so your household receives credit.
+    </li>
+
+    <li>
+	  When stealing Buttercup, you must get her unplugged and across the sidewalk or road of the home 
+	  you're stealing from to consider it a steal.  If the person you are stealing from catches you by 
+	  opening the door and yelling "caught you", you lose and Buttercup must be put back up.
+	</li>
+
+    <li>
+	  If you get caught, you must wait 3 minutes before attempting again.
+    </li>
+
+    <li>
+	  If by some chance Buttercup is damaged, please let Kris know.  She has a spare.
+    </li>
+
+    <li>
+	  Ring cameras, security cameras, and talking through them DOES NOT count as catching someone
+	  stealing Buttercup.
+    </li>
+  </ol>
+
+
+    <p style="color:var(--muted); margin-top:20px">
+	  This game is intended for families to enjoy time together and have fun.
+	  Please be kind, and don't let your competitiveness get the better of you.
+	  Let the FUN begin!
+    </p>
+  </section>
+
+</main>
+
+<footer>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://jvpnbgvpfeymgwnnadhm.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
+
+const SUPABASE_EMAIL = "berries4webbs@gmail.com";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+
+// LOAD PUBLIC LEADERBOARD
+async function loadLeaderboard() {
+  const leaderboard = document.getElementById("leaderboard-list");
+
+  leaderboard.textContent = "Loading leaderboard...";
+
+  const { data, error } = await db
+    .from("leaderboard")
+    .select("id, name, points, successful_heists")
+    .order("points", { ascending: false })
+    .order("name", { ascending: true });
+
+  if (error) {
+    leaderboard.textContent = "Unable to load leaderboard.";
+    console.error(error);
+    return;
+  }
+
+  leaderboard.replaceChildren();
+
+  const medals = ["🥇", "🥈", "🥉"];
+  const highestScore = Math.max(
+    ...data.map(h => h.points),
+    1
+  );
+
+  data.forEach((household, index) => {
+    const row = document.createElement("div");
+    row.className = "leaderboard-row";
+
+    const rank = document.createElement("div");
+    rank.className = "rank";
+    rank.textContent = medals[index] || (index + 1);
+
+    const name = document.createElement("div");
+    name.className = "household";
+    name.textContent = household.name;
+
+    const barBackground = document.createElement("div");
+    barBackground.className = "bar-background";
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.width =
+      (household.points / highestScore * 100) + "%";
+
+    barBackground.appendChild(bar);
+    name.appendChild(barBackground);
+
+    const points = document.createElement("div");
+    points.className = "points";
+    points.textContent = household.points;
+
+    row.append(rank, name, points);
+    leaderboard.appendChild(row);
+  });
+}
+
+
+// SHOW CURRENT BUTTERCUP LOCATION
+async function showLocation() {
+  const { data, error } = await db.rpc(
+    "get_buttercup_location"
+  );
+
+  if (error) {
+    document.getElementById("login-message").textContent =
+      "Couldn't retrieve Buttercup's location. Please try again.";
+
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    document.getElementById("login-message").textContent =
+      "Buttercup's location hasn't been reported yet.";
+    return;
+  }
+
+  const location = data[0];
+
+  document.getElementById("cow-holder").textContent =
+    location.household_name;
+
+  document.getElementById("cow-address").textContent =
+    location.address;
+
+  document.getElementById("location-updated").textContent =
+    "Last reported location: " +
+    new Date(location.updated_at).toLocaleString();
+
+  document.getElementById("location-locked").hidden = true;
+  document.getElementById("location-unlocked").hidden = false;
+}
+
+
+// PASSWORD LOGIN
+async function unlockLocation() {
+  const passwordInput =
+    document.getElementById("location-password");
+
+  const message =
+    document.getElementById("login-message");
+
+  const password = passwordInput.value;
+
+  if (!password) {
+    message.textContent = "Please enter the neighborhood password.";
+    return;
+  }
+
+  message.textContent = "Checking password...";
+
+  const { error } = await db.auth.signInWithPassword({
+    email: SUPABASE_EMAIL,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "Incorrect password. Please try again.";
+    return;
+  }
+
+  passwordInput.value = "";
+  await showLocation();
+}
+
+
+// HIDE LOCATION AND LOG OUT
+async function lockLocation() {
+  await db.auth.signOut();
+
+  document.getElementById("location-unlocked").hidden = true;
+  document.getElementById("location-locked").hidden = false;
+  document.getElementById("login-message").textContent = "";
+}
+
+
+// BUTTON EVENTS
+document.getElementById("unlock-location")
+  .addEventListener("click", unlockLocation);
+
+document.getElementById("lock-location")
+  .addEventListener("click", lockLocation);
+
+document.getElementById("location-password")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      unlockLocation();
+    }
+  });
+
+
+// CHECK FOR AN EXISTING LOGIN
+async function checkExistingLogin() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    await showLocation();
+  }
+}
+
+// SHOW OR HIDE PASSWORD
+document.getElementById("toggle-password")
+  .addEventListener("click", function() {
+    const passwordInput =
+      document.getElementById("location-password");
+
+    const showing = passwordInput.type === "text";
+
+    passwordInput.type = showing ? "password" : "text";
+    this.textContent = showing ? "Show" : "Hide";
+	});
+
+// LOAD THE LATEST HEIST PHOTO OR VIDEO
+async function loadLatestHeist() {
+  const message = document.getElementById("latest-heist-message");
+  const mediaContainer = document.getElementById("latest-heist-media");
+
+  const { data: heist, error } = await db
+    .from("heists")
+    .select("thief_type, proof_path, approved_at")
+    .eq("status", "approved")
+    .not("proof_path", "is", null)
+    .order("approved_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    message.textContent = "Unable to load the latest heist.";
+    console.error(error);
+    return;
+  }
+
+  if (!heist) {
+    message.textContent = "No heists have been reported yet.";
+    return;
+  }
+
+  const { data: fileData, error: fileError } = await db.storage
+    .from("heist-proof")
+    .createSignedUrl(heist.proof_path, 3600);
+
+  if (fileError) {
+    message.textContent = "Unable to load the latest evidence.";
+    console.error(fileError);
+    return;
+  }
+
+  message.textContent =
+    "Latest steal: " +
+    new Date(heist.approved_at).toLocaleString();
+
+  mediaContainer.replaceChildren();
+
+  let media;
+
+  if (heist.thief_type === "kid") {
+    media = document.createElement("img");
+    media.alt = "Latest kid heist photo";
+  } else {
+    media = document.createElement("video");
+    media.controls = true;
+    media.playsInline = true;
+  }
+
+  media.src = fileData.signedUrl;
+  mediaContainer.appendChild(media);
+}
+
+// START THE WEBSITE
+loadLeaderboard();
+checkExistingLogin();
+loadLatestHeist();
+
+
+</script>
+
+</body>
+</html>

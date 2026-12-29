@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report a Steal | Buttercup's Adventures</title>
+
+<style>
+:root {
+  --gold: #d5a33d;
+  --gold-light: #f0cf83;
+  --dark: #10151d;
+  --panel: #1b2430;
+  --text: #f5f2e9;
+  --muted: #a5adba;
+  --green: #8cbd91;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  text-align: center;
+  padding: 45px 20px 30px;
+  background: linear-gradient(160deg, #263444, #10151d);
+  border-bottom: 2px solid var(--gold);
+}
+
+.cow { font-size: 65px; }
+
+h1 {
+  margin: 5px 0;
+  color: var(--gold-light);
+  font-size: clamp(26px, 6vw, 42px);
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: var(--muted);
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px;
+  background: #151d27;
+}
+
+nav a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+nav a:hover {
+  background: var(--gold);
+  color: var(--dark);
+}
+
+.container {
+  width: min(700px, 92%);
+  margin: 35px auto;
+}
+
+.section {
+  background: var(--panel);
+  border: 1px solid #303b49;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  color: var(--gold-light);
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.description {
+  color: var(--muted);
+}
+
+label {
+  display: block;
+  margin: 20px 0 7px;
+  font-weight: bold;
+  color: var(--gold-light);
+}
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 7px;
+  border: 1px solid #526071;
+  background: #10151d;
+  color: white;
+  font-size: 16px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+}
+
+input[type="file"] {
+  padding: 10px;
+  font-size: 14px;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.points-display {
+  margin-top: 18px;
+  padding: 15px;
+  background: #222d38;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  text-align: center;
+  color: var(--gold-light);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.proof-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.button {
+  display: inline-block;
+  width: 100%;
+  background: var(--gold);
+  color: #171a1d;
+  border: none;
+  text-decoration: none;
+  padding: 14px 22px;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 15px;
+  margin-top: 22px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--gold-light);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  color: var(--green);
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 550px) {
+  .section { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="cow">🐄</div>
+  <h1>REPORT A STEAL</h1>
+  <div class="subtitle">BUTTERCUP'S ADVENTURES</div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="index.html#leaderboard">Leaderboard</a>
+  <a href="gallery.html">Steal History</a>
+</nav>
+
+<main class="container">
+
+  <section class="section" id="login-section">
+    <h2>🔐 NEIGHBORHOOD LOGIN</h2>
+    <p class="description">
+      Enter the neighborhood password before submitting a steal.
+    </p>
+
+    <input
+      type="password"
+      id="report-password"
+      placeholder="Neighborhood password"
+      autocomplete="current-password"
+    >
+
+    <button class="button" id="login-button">
+      LOG IN
+    </button>
+
+    <p class="message" id="login-message"></p>
+  </section>
+
+  <section class="section" id="report-section" hidden>
+    <h2>🐄 TELL US ABOUT THE STEAL</h2>
+
+    <p class="description">
+      Successfully stolen Buttercup? Submit your report below.
+      Every report needs proof!
+    </p>
+
+    <form id="heist-form">
+
+      <label for="household">Which household stole Buttercup?</label>
+      <select id="household" required>
+        <option value="">Loading households...</option>
+      </select>
+
+      <label for="thief-type">Who stole Buttercup?</label>
+      <select id="thief-type" required>
+        <option value="">Choose one...</option>
+        <option value="kid">Kid Steal</option>
+        <option value="adult">Adult Steal</option>
+      </select>
+
+      <div class="points-display" id="points-display">
+        Choose a steal type
+      </div>
+
+      <div id="photo-section" hidden>
+        <label for="proof-photo">📸 Upload a photo of the kid steal</label>
+        <input
+          type="file"
+          id="proof-photo"
+          accept="image/*"
+        >
+        <p class="proof-note">
+          A photo is required for every kid steal.
+        </p>
+      </div>
+
+      <div id="video-section" hidden>
+        <label for="proof-video">🎥 Upload a video of the adult steal</label>
+        <input
+          type="file"
+          id="proof-video"
+          accept="video/*"
+        >
+        <p class="proof-note">
+          A video is required for every adult steal.
+        </p>
+      </div>
+
+      <button type="submit" class="button" id="submit-button">
+        🐄 SUBMIT STEAL
+      </button>
+
+      <p class="message" id="submit-message"></p>
+
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  Buttercup's Adventures · Let the games begin!
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://jvpnbgvpfeymgwnnadhm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
+const SUPABASE_EMAIL = "berries4webbs@gmail.com";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// LOGIN
+async function checkLogin() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    document.getElementById("login-section").hidden = true;
+    document.getElementById("report-section").hidden = false;
+    loadHouseholds();
+  }
+}
+
+async function login() {
+  const password = document.getElementById("report-password").value;
+  const message = document.getElementById("login-message");
+
+  if (!password) {
+    message.textContent = "Please enter the neighborhood password.";
+    return;
+  }
+
+  message.textContent = "Checking password...";
+
+  const { error } = await db.auth.signInWithPassword({
+    email: SUPABASE_EMAIL,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "Incorrect password. Please try again.";
+    return;
+  }
+
+  document.getElementById("report-password").value = "";
+  checkLogin();
+}
+
+// LOAD HOUSEHOLDS
+async function loadHouseholds() {
+  const dropdown = document.getElementById("household");
+
+  const { data, error } = await db
+    .from("households")
+    .select("id, name")
+    .order("name");
+
+  if (error) {
+    dropdown.innerHTML = '<option value="">Unable to load households</option>';
+    console.error(error);
+    return;
+  }
+
+  dropdown.innerHTML = '<option value="">Choose your household...</option>';
+
+  data.forEach(household => {
+    const option = document.createElement("option");
+    option.value = household.id;
+    option.textContent = household.name;
+    dropdown.appendChild(option);
+  });
+}
+
+// CHANGE STEAL TYPE
+document.getElementById("thief-type").addEventListener("change", function() {
+  const type = this.value;
+
+  const photoSection = document.getElementById("photo-section");
+  const videoSection = document.getElementById("video-section");
+  const photoInput = document.getElementById("proof-photo");
+  const videoInput = document.getElementById("proof-video");
+  const points = document.getElementById("points-display");
+
+  photoSection.hidden = type !== "kid";
+  videoSection.hidden = type !== "adult";
+
+  photoInput.required = type === "kid";
+  videoInput.required = type === "adult";
+
+  if (type === "kid") {
+    points.textContent = "+1 POINT";
+    videoInput.value = "";
+  } else if (type === "adult") {
+    points.textContent = "+2 POINTS";
+    photoInput.value = "";
+  } else {
+    points.textContent = "Choose a steal type";
+    photoInput.value = "";
+    videoInput.value = "";
+  }
+});
+
+// SUBMIT STEAL
+async function submitHeist(event) {
+  event.preventDefault();
+
+  const submitButton = document.getElementById("submit-button");
+  const message = document.getElementById("submit-message");
+
+  const householdId = document.getElementById("household").value;
+  const thiefType = document.getElementById("thief-type").value;
+  const notes = document.getElementById("notes").value.trim();
+
+  const file = thiefType === "kid"
+    ? document.getElementById("proof-photo").files[0]
+    : document.getElementById("proof-video").files[0];
+
+  if (!householdId || !thiefType || !file) {
+    message.textContent = "Please complete all required fields and attach proof.";
+    return;
+  }
+
+  const expectedType = thiefType === "kid" ? "image/" : "video/";
+
+  if (!file.type.startsWith(expectedType)) {
+    message.textContent = thiefType === "kid"
+      ? "Please upload an image for a kid steal."
+      : "Please upload a video for an adult steal.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  message.textContent = "Uploading your proof...";
+
+  try {
+    // CREATE A UNIQUE FILE NAME
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = crypto.randomUUID() + "-" + safeName;
+
+    // UPLOAD EVIDENCE
+    const { error: uploadError } = await db.storage
+      .from("heist-proof")
+      .upload(filePath, file);
+
+    if (uploadError) throw uploadError;
+
+    message.textContent = "Saving your steal report...";
+
+    // SAVE THE STEAL REPORT
+    const { error: reportError } = await db
+      .from("heists")
+      .insert({
+        household_id: householdId,
+        thief_type: thiefType,
+        points: thiefType === "kid" ? 1 : 2,
+        status: "approved",
+        proof_path: filePath,
+        notes: notes || null
+      });
+
+    if (reportError) throw reportError;
+
+    document.getElementById("heist-form").reset();
+    document.getElementById("photo-section").hidden = true;
+    document.getElementById("video-section").hidden = true;
+    document.getElementById("points-display").textContent = "Choose a steal type";
+
+    message.textContent =
+      "🐄 Steal submitted!";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      "Something went wrong. Please try again or contact the game organizer.";
+  }
+
+  submitButton.disabled = false;
+}
+
+// BUTTON EVENTS
+document.getElementById("login-button")
+  .addEventListener("click", login);
+
+document.getElementById("report-password")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") login();
+  });
+
+document.getElementById("heist-form")
+  .addEventListener("submit", submitHeist);
+
+// START PAGE
+checkLogin();
+</script>
+
+</body>
+</html>
