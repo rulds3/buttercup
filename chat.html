@@ -208,11 +208,6 @@ button:disabled {
   align-items: stretch;
 }
 
-.send-area textarea {
-  margin-bottom: 0;
-  flex: 1;
-}
-
 .send-area button {
   align-self: flex-end;
 }
@@ -235,6 +230,7 @@ footer {
     width: 100%;
   }
 }
+
 </style>
 </head>
 
@@ -280,17 +276,23 @@ footer {
         <option value="">Loading households...</option>
       </select>
 
-      <div class="send-area">
-        <textarea
-          id="messageInput"
-          maxlength="500"
-          placeholder="Write a message..."
-        ></textarea>
+		<textarea
+		  id="messageInput"
+		  maxlength="500"
+		  placeholder="Write a message..."
+		></textarea>
 
-        <button id="sendButton" onclick="sendMessage()">
-          Send
-        </button>
-      </div>
+		<input
+		  type="file"
+		  id="mediaInput"
+		  accept="image/*,video/*"
+		/>
+
+		<div class="send-area">
+		  <button id="sendButton" onclick="sendMessage()">
+			Send
+		  </button>
+		</div>
 
       <p id="feedStatus"></p>
     </section>
@@ -344,6 +346,7 @@ const loginMessage = document.getElementById("loginMessage");
 const feedStatus = document.getElementById("feedStatus");
 const loginButton = document.getElementById("loginButton");
 const sendButton = document.getElementById("sendButton");
+const mediaInput = document.getElementById("mediaInput");
 
 let feedChannel = null;
 let loadingFeed = false;
@@ -515,7 +518,7 @@ function createHeader(householdName, date) {
 
 // DISPLAY CHAT MESSAGE
 
-function displayChatMessage(message, householdName) {
+function displayChatMessage(message, householdName, mediaUrl = null) {
   const card = document.createElement("article");
   card.className = "feed-item";
 
@@ -523,11 +526,47 @@ function displayChatMessage(message, householdName) {
     createHeader(householdName, message.created_at)
   );
 
-  const text = document.createElement("div");
-  text.className = "feed-text";
-  text.textContent = message.message;
+  // Display text if there is a message
+  if (message.message) {
+    const text = document.createElement("div");
+    text.className = "feed-text";
+    text.textContent = message.message;
+    card.appendChild(text);
+  }
 
-  card.appendChild(text);
+  // Display picture or video if attached
+  if (mediaUrl && message.media_path) {
+    const extension = message.media_path
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+    const imageExtensions = [
+      "jpg", "jpeg", "png", "gif", "webp", "bmp"
+    ];
+
+    const videoExtensions = [
+      "mp4", "mov", "webm", "m4v", "ogg"
+    ];
+
+    if (imageExtensions.includes(extension)) {
+      const img = document.createElement("img");
+      img.src = mediaUrl;
+      img.alt = "Chat attachment";
+      img.className = "feed-media";
+      img.loading = "lazy";
+      card.appendChild(img);
+
+    } else if (videoExtensions.includes(extension)) {
+      const video = document.createElement("video");
+      video.src = mediaUrl;
+      video.controls = true;
+      video.playsInline = true;
+      video.className = "feed-media";
+      card.appendChild(video);
+    }
+  }
+
   feed.appendChild(card);
 }
 
@@ -645,7 +684,7 @@ async function loadFeed(initialLoad = false, loadOlder = false) {
     const [chatResult, stealResult, householdResult] =
       await Promise.all([
         db.from("chat_messages")
-          .select("id, message, created_at, household_id")
+          .select("id, message, created_at, household_id, media_path")
           .order("created_at", { ascending: false })
           .range(chatStart, chatEnd),
 
@@ -682,14 +721,35 @@ async function loadFeed(initialLoad = false, loadOlder = false) {
 
     const activities = [];
 
-    chatResult.data.forEach(message => {
-      activities.push({
-        type: "chat",
-        date: message.created_at,
-        data: message
-      });
-    });
+    // Load chat messages and their attachments
+    const chatActivities = await Promise.all(
+      chatResult.data.map(async message => {
+        let mediaUrl = null;
 
+        if (message.media_path) {
+          const { data, error } = await db.storage
+            .from("chat-media")
+            .createSignedUrl(message.media_path, 3600);
+
+          if (error || !data?.signedUrl) {
+            console.error("Could not load chat media:", error);
+          } else {
+            mediaUrl = data.signedUrl;
+          }
+        }
+
+        return {
+          type: "chat",
+          date: message.created_at,
+          data: message,
+          mediaUrl
+        };
+      })
+    );
+
+    activities.push(...chatActivities);
+
+    // Load approved steals
     const stealActivities = await Promise.all(
       stealResult.data.map(async steal => {
         if (!steal.approved_at || !steal.proof_path) return null;
@@ -731,7 +791,11 @@ async function loadFeed(initialLoad = false, loadOlder = false) {
           names[activity.data.household_id] || "Neighbor";
 
         if (activity.type === "chat") {
-          displayChatMessage(activity.data, householdName);
+          displayChatMessage(
+            activity.data,
+            householdName,
+            activity.mediaUrl
+          );
         } else {
           displaySteal(
             activity.data,
@@ -759,7 +823,6 @@ async function loadFeed(initialLoad = false, loadOlder = false) {
   }
 }
 
-
 // LOAD OLDER ACTIVITY WHEN SCROLLING DOWN
 
 window.addEventListener("scroll", () => {
@@ -782,6 +845,7 @@ window.addEventListener("scroll", () => {
 async function sendMessage() {
   const householdId = householdSelect.value;
   const message = messageInput.value.trim();
+  const file = mediaInput.files[0];
 
   if (!householdId) {
     feedStatus.textContent =
@@ -789,38 +853,92 @@ async function sendMessage() {
     return;
   }
 
-  if (!message) {
+  if (!message && !file) {
     feedStatus.textContent =
-      "Please type a message first.";
+      "Please type a message or choose a picture/video.";
     return;
+  }
+
+  if (file) {
+    if (
+      !file.type.startsWith("image/") &&
+      !file.type.startsWith("video/")
+    ) {
+      feedStatus.textContent =
+        "Please choose an image or video file.";
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      feedStatus.textContent =
+        "The file must be 50 MB or smaller.";
+      return;
+    }
   }
 
   sendButton.disabled = true;
-  feedStatus.textContent = "Sending...";
+  feedStatus.textContent = file
+    ? "Uploading media..."
+    : "Sending...";
 
-  const { error } = await db
-    .from("chat_messages")
-    .insert({
-      household_id: householdId,
-      message: message
-    });
+  let mediaPath = null;
 
-  sendButton.disabled = false;
+  try {
+    // Upload attachment if one was selected
+    if (file) {
+      const fileExtension =
+        file.name.split(".").pop().toLowerCase();
 
-  if (error) {
+      const uniqueName =
+        `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExtension}`;
+
+      mediaPath = `${householdId}/${uniqueName}`;
+
+      const { error: uploadError } = await db.storage
+        .from("chat-media")
+        .upload(mediaPath, file);
+
+      if (uploadError) {
+        throw uploadError;
+      }
+    }
+
+    // Save the message and attachment path
+    const { error } = await db
+      .from("chat_messages")
+      .insert({
+        household_id: householdId,
+        message: message,
+        media_path: mediaPath
+      });
+
+    if (error) {
+      // Remove uploaded file if saving the message failed
+      if (mediaPath) {
+        await db.storage
+          .from("chat-media")
+          .remove([mediaPath]);
+      }
+
+      throw error;
+    }
+
+    messageInput.value = "";
+    mediaInput.value = "";
+
+    feedStatus.textContent = "Message sent!";
+    messageInput.focus();
+
+    await loadFeed(true);
+
+  } catch (error) {
+    console.error(error);
     feedStatus.textContent =
       "Message could not be sent. Please try again.";
-    console.error(error);
-    return;
+  } finally {
+    sendButton.disabled = false;
   }
-
-  messageInput.value = "";
-  feedStatus.textContent = "Message sent!";
-  messageInput.focus();
-
-  await loadFeed(true);
 }
-
 
 // ENTER SENDS; SHIFT + ENTER MAKES A NEW LINE
 
