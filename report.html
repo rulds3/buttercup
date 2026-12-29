@@ -398,8 +398,7 @@ async function submitHeist(event) {
 
   const householdId = document.getElementById("household").value;
   const thiefType = document.getElementById("thief-type").value;
-  const notes = document.getElementById("notes").value.trim();
-
+  const notes = document.getElementById("notes")?.value.trim() || "";
   const file = thiefType === "kid"
     ? document.getElementById("proof-photo").files[0]
     : document.getElementById("proof-video").files[0];
