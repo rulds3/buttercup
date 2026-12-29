@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighborhood Chat - Buttercup's Adventures</title>
+
+  <style>
+    :root {
+      --gold: #d5a33d;
+      --gold-light: #f0cf83;
+      --dark: #10151d;
+      --panel: #1b2430;
+      --text: #f5f2e9;
+      --muted: #a5adba;
+      --green: #8cbd91;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--dark);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      text-align: center;
+      padding: 25px 15px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    h1 {
+      color: var(--gold-light);
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 15px;
+      background: var(--panel);
+    }
+
+    nav a {
+      color: var(--gold-light);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid #303b49;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: var(--gold-light);
+      margin-top: 0;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #465363;
+      border-radius: 6px;
+      background: var(--dark);
+      color: var(--text);
+      font: inherit;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 65px;
+    }
+
+    button {
+      background: var(--gold);
+      color: #10151d;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 20px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--gold-light);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #loginMessage,
+    #chatStatus {
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    #chatArea {
+      display: none;
+    }
+
+    #messages {
+      height: 450px;
+      overflow-y: auto;
+      background: var(--dark);
+      border: 1px solid #303b49;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-anchor: none;
+    }
+
+    .message {
+      background: var(--panel);
+      border: 1px solid #303b49;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .message-household {
+      color: var(--gold-light);
+      font-weight: bold;
+    }
+
+    .message-time {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .message-text {
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .send-area {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .send-area textarea {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .send-area button {
+      align-self: flex-end;
+    }
+
+    @media (max-width: 550px) {
+      #messages {
+        height: 400px;
+      }
+
+      .send-area {
+        flex-direction: column;
+      }
+
+      .send-area button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>💬 NEIGHBORHOOD CHAT</h1>
+    <p>What's happening around the neighborhood?</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="gallery.html">History</a>
+    <a href="report.html">Report a Steal</a>
+  </nav>
+
+  <main>
+
+    <section class="panel" id="loginArea">
+      <h2>Enter the Chat</h2>
+      <p>Use the neighborhood password to join the conversation.</p>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Neighborhood password"
+      >
+
+      <button id="loginButton" onclick="login()">
+        Enter Chat
+      </button>
+
+      <p id="loginMessage"></p>
+    </section>
+
+    <section id="chatArea">
+
+      <div class="panel">
+        <h2>Neighborhood Conversation</h2>
+        <p>Choose your household before sending a message.</p>
+
+        <select id="householdSelect">
+          <option value="">Loading households...</option>
+        </select>
+      </div>
+
+      <div class="panel">
+        <div id="messages">
+          <p>Loading messages...</p>
+        </div>
+
+        <div class="send-area">
+          <textarea
+            id="messageInput"
+            maxlength="500"
+            placeholder="Write a message..."
+          ></textarea>
+
+          <button id="sendButton" onclick="sendMessage()">
+            Send
+          </button>
+        </div>
+
+        <p id="chatStatus"></p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://jvpnbgvpfeymgwnnadhm.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
+
+    const SUPABASE_EMAIL = "berries4webbs@gmail.com";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const loginArea = document.getElementById("loginArea");
+    const chatArea = document.getElementById("chatArea");
+    const messagesBox = document.getElementById("messages");
+    const messageInput = document.getElementById("messageInput");
+    const householdSelect = document.getElementById("householdSelect");
+    const loginMessage = document.getElementById("loginMessage");
+    const chatStatus = document.getElementById("chatStatus");
+    const loginButton = document.getElementById("loginButton");
+    const sendButton = document.getElementById("sendButton");
+
+    let chatChannel = null;
+    let loadingMessages = false;
+
+    // LOGIN
+
+    async function login() {
+      const password = document.getElementById("password").value;
+
+      if (!password) {
+        loginMessage.textContent = "Please enter the password.";
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginMessage.textContent = "Logging in...";
+
+      const { error } = await db.auth.signInWithPassword({
+        email: SUPABASE_EMAIL,
+        password: password
+      });
+
+      loginButton.disabled = false;
+
+      if (error) {
+        loginMessage.textContent = "Incorrect password. Please try again.";
+        return;
+      }
+
+      document.getElementById("password").value = "";
+      await startChat();
+    }
+
+    // CHECK EXISTING LOGIN
+
+    async function checkLogin() {
+      const { data } = await db.auth.getSession();
+
+      if (data.session) {
+        await startChat();
+      }
+    }
+
+    // START CHAT
+
+    async function startChat() {
+      loginArea.style.display = "none";
+      chatArea.style.display = "block";
+
+      await loadHouseholds();
+      await loadMessages(true);
+
+      if (chatChannel) {
+        await db.removeChannel(chatChannel);
+      }
+
+      chatChannel = db
+        .channel("neighborhood-chat")
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "chat_messages"
+          },
+          async () => {
+            await loadMessages();
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            chatStatus.textContent = "You're connected to the neighborhood chat.";
+          } else if (status === "CHANNEL_ERROR") {
+            chatStatus.textContent = "Live updates are temporarily unavailable.";
+          }
+        });
+    }
+
+    // LOAD HOUSEHOLDS
+
+    async function loadHouseholds() {
+      const { data, error } = await db
+        .from("households")
+        .select("id, name")
+        .order("name");
+
+      if (error) {
+        householdSelect.innerHTML = "";
+        const option = document.createElement("option");
+        option.textContent = "Unable to load households";
+        householdSelect.appendChild(option);
+        console.error(error);
+        return;
+      }
+
+      householdSelect.innerHTML = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choose your household";
+      householdSelect.appendChild(placeholder);
+
+      data.forEach(household => {
+        const option = document.createElement("option");
+        option.value = household.id;
+        option.textContent = household.name;
+        householdSelect.appendChild(option);
+      });
+    }
+
+    // DISPLAY A MESSAGE
+
+    function displayMessage(message, householdName) {
+      const card = document.createElement("div");
+      card.className = "message";
+
+      const header = document.createElement("div");
+      header.className = "message-header";
+
+      const household = document.createElement("span");
+      household.className = "message-household";
+      household.textContent = householdName;
+
+      const time = document.createElement("span");
+      time.className = "message-time";
+
+      time.textContent = new Date(message.created_at).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+      const text = document.createElement("div");
+      text.className = "message-text";
+      text.textContent = message.message;
+
+      header.appendChild(household);
+      header.appendChild(time);
+
+      card.appendChild(header);
+      card.appendChild(text);
+
+      messagesBox.appendChild(card);
+    }
+
+    // LOAD MESSAGES
+    // Only scroll to the bottom if the reader was already there.
+
+    async function loadMessages(initialLoad = false) {
+      if (loadingMessages) return;
+
+      loadingMessages = true;
+
+      const wasAtBottom =
+        messagesBox.scrollHeight -
+        messagesBox.scrollTop -
+        messagesBox.clientHeight < 60;
+
+      const { data, error } = await db
+        .from("chat_messages")
+        .select("id, message, created_at, household_id")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        messagesBox.textContent = "Unable to load messages.";
+        console.error(error);
+        loadingMessages = false;
+        return;
+      }
+
+      const { data: households, error: householdError } = await db
+        .from("households")
+        .select("id, name");
+
+      if (householdError) {
+        console.error(householdError);
+      }
+
+      const names = {};
+
+      (households || []).forEach(household => {
+        names[household.id] = household.name;
+      });
+
+      messagesBox.replaceChildren();
+
+      if (!data || data.length === 0) {
+        messagesBox.textContent = "No messages yet. Start the conversation!";
+        loadingMessages = false;
+        return;
+      }
+
+      data.reverse().forEach(message => {
+        displayMessage(
+          message,
+          names[message.household_id] || "Neighbor"
+        );
+      });
+
+      if (initialLoad || wasAtBottom) {
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      }
+
+      loadingMessages = false;
+    }
+
+    // SEND MESSAGE
+
+    async function sendMessage() {
+      const householdId = householdSelect.value;
+      const message = messageInput.value.trim();
+
+      if (!householdId) {
+        chatStatus.textContent = "Please choose your household first.";
+        return;
+      }
+
+      if (!message) {
+        chatStatus.textContent = "Please type a message first.";
+        return;
+      }
+
+      sendButton.disabled = true;
+      chatStatus.textContent = "Sending...";
+
+      const { error } = await db
+        .from("chat_messages")
+        .insert({
+          household_id: householdId,
+          message: message
+        });
+
+      sendButton.disabled = false;
+
+      if (error) {
+        chatStatus.textContent = "Message could not be sent. Please try again.";
+        console.error(error);
+        return;
+      }
+
+      messageInput.value = "";
+      chatStatus.textContent = "Message sent!";
+      messageInput.focus();
+    }
+
+    // ENTER SENDS; SHIFT + ENTER MAKES A NEW LINE
+
+    messageInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // START
+
+    checkLogin();
+  </script>
+
+</body>
+</html>
