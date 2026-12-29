@@ -377,10 +377,10 @@ document.getElementById("thief-type").addEventListener("change", function() {
   videoInput.required = type === "adult";
 
   if (type === "kid") {
-    points.textContent = "+1 POINT";
+    points.textContent = "+2 POINTS";
     videoInput.value = "";
   } else if (type === "adult") {
-    points.textContent = "+2 POINTS";
+    points.textContent = "+4 POINTS";
     photoInput.value = "";
   } else {
     points.textContent = "Choose a steal type";
@@ -441,7 +441,7 @@ async function submitHeist(event) {
       .insert({
         household_id: householdId,
         thief_type: thiefType,
-        points: thiefType === "kid" ? 1 : 2,
+        points: thiefType === "kid" ? 2 : 4,
         status: "approved",
         proof_path: filePath,
         notes: notes || null

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Heist History | Buttercup's Adventures</title>
+<title>Steal History | Buttercup's Adventures</title>
 
 <style>
 :root {
@@ -181,14 +181,14 @@ footer {
 
 <header>
   <div class="cow">🐄</div>
-  <h1>HEIST HISTORY</h1>
+  <h1>STEAL HISTORY</h1>
   <div class="subtitle">THE GREAT BUTTERCUP ADVENTURES</div>
 </header>
 
 <nav>
   <a href="index.html">Home</a>
   <a href="index.html#leaderboard">Leaderboard</a>
-  <a href="report.html">Report a Heist</a>
+  <a href="report.html">Report a Steal</a>
 </nav>
 
 <main class="container">
@@ -197,7 +197,7 @@ footer {
     <h2>📸 THE WALL OF FAME</h2>
 
     <p class="description">
-      Every successful heist deserves to be remembered!
+      Every successful steal deserves to be remembered!
       Browse the photos and videos of Buttercup's adventures.
     </p>
 
@@ -217,7 +217,7 @@ footer {
 </main>
 
 <footer>
-  Buttercup's Adventures · Every heist has a story!
+  Buttercup's Adventures · Every steal has a story!
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -229,7 +229,7 @@ const SUPABASE_KEY = "sb_publishable_qyaPBlTg0dGSI0CsnqlhPg_culd6nUq";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// LOAD APPROVED HEISTS
+// LOAD APPROVED STEALS
 async function loadGallery() {
   const gallery = document.getElementById("gallery-grid");
   const message = document.getElementById("gallery-message");
@@ -240,7 +240,7 @@ async function loadGallery() {
   refreshButton.disabled = true;
 
   try {
-    // GET APPROVED HEISTS
+    // GET APPROVED STEALS
     const { data: heists, error } = await db
       .from("heists")
       .select("id, household_id, thief_type, points, approved_at, proof_path, notes")
@@ -306,7 +306,7 @@ async function loadGallery() {
 
       const title = document.createElement("h3");
       title.textContent =
-        heist.thief_type === "kid" ? "📸 Kid Heist" : "🎥 Adult Heist";
+        heist.thief_type === "kid" ? "📸 Kid Steal" : "🎥 Adult Steal";
 
       const household = document.createElement("div");
       household.textContent =
@@ -337,14 +337,14 @@ async function loadGallery() {
     }
 
     message.textContent = displayed > 0
-      ? "Showing " + displayed + " successful heist" +
+      ? "Showing " + displayed + " successful steal" +
         (displayed === 1 ? "." : "s.")
-      : "No viewable heist evidence found yet.";
+      : "No viewable steal evidence found yet.";
 
   } catch (error) {
     console.error(error);
     message.textContent =
-      "Couldn't load the heist history. Please try again.";
+      "Couldn't load the steal history. Please try again.";
   } finally {
     refreshButton.disabled = false;
   }
