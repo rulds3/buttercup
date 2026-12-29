@@ -442,10 +442,10 @@ footer {
 
     </div>
 
-    <!-- LATEST HEIST PHOTO OR VIDEO -->
+    <!-- LATEST STEAL PHOTO OR VIDEO -->
     <div class="latest-heist" id="latest-heist">
-      <h3>📸 LATEST HEIST</h3>
-      <p id="latest-heist-message">Loading latest heist...</p>
+      <h3>📸 LATEST STEAL</h3>
+      <p id="latest-heist-message">Loading latest steal...</p>
       <div id="latest-heist-media"></div>
     </div>
 
@@ -752,7 +752,7 @@ document.getElementById("toggle-password")
     this.textContent = showing ? "Show" : "Hide";
 	});
 
-// LOAD THE LATEST HEIST PHOTO OR VIDEO
+// LOAD THE LATEST STEAL PHOTO OR VIDEO
 async function loadLatestHeist() {
   const message = document.getElementById("latest-heist-message");
   const mediaContainer = document.getElementById("latest-heist-media");
@@ -767,13 +767,13 @@ async function loadLatestHeist() {
     .maybeSingle();
 
   if (error) {
-    message.textContent = "Unable to load the latest heist.";
+    message.textContent = "Unable to load the latest steal.";
     console.error(error);
     return;
   }
 
   if (!heist) {
-    message.textContent = "No heists have been reported yet.";
+    message.textContent = "No steals have been reported yet.";
     return;
   }
 
@@ -797,7 +797,7 @@ async function loadLatestHeist() {
 
   if (heist.thief_type === "kid") {
     media = document.createElement("img");
-    media.alt = "Latest kid heist photo";
+    media.alt = "Latest kid steal photo";
   } else {
     media = document.createElement("video");
     media.controls = true;
