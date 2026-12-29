@@ -558,10 +558,10 @@ footer {
     await OneSignal.init({
       appId: "322a2323-bbad-4214-b6a6-6445ec627932",
       safari_web_id: "web.onesignal.auto.2d55a779-27e1-4bb7-a896-7e19803bedb7",
-      serviceWorkerPath: "/buttercup/OneSignalSDKWorker.js",
-      serviceWorkerParam: {
-        scope: "/buttercup/"
-      }
+	serviceWorkerPath: "/buttercup/OneSignalSDKWorker.js",
+	serviceWorkerParam: {
+	  scope: "/buttercup/push/"
+	}
     });
 
     const subscribeButton = document.getElementById("subscribe-button");
