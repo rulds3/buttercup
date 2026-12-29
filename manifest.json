@@ -7,5 +7,17 @@
   "scope": "/buttercup/",
   "display": "standalone",
   "background_color": "#10151d",
-  "theme_color": "#10151d"
+  "theme_color": "#10151d",
+  "icons": [
+    {
+      "src": "buttercup-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "buttercup-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
