@@ -833,14 +833,27 @@ async function loadLatestHeist() {
 
   let media;
 
-  if (heist.thief_type === "kid") {
-    media = document.createElement("img");
-    media.alt = "Latest kid steal photo";
-  } else {
-    media = document.createElement("video");
-    media.controls = true;
-    media.playsInline = true;
-  }
+	const fileExtension = heist.proof_path
+	  .split(".")
+	  .pop()
+	  .toLowerCase();
+
+	const imageExtensions = ["jpg", "jpeg", "png", "gif", "webp", "bmp"];
+	const videoExtensions = ["mp4", "mov", "webm", "m4v", "ogg"];
+
+	if (imageExtensions.includes(fileExtension)) {
+	  media = document.createElement("img");
+	  media.alt = "Latest steal photo";
+
+	} else if (videoExtensions.includes(fileExtension)) {
+	  media = document.createElement("video");
+	  media.controls = true;
+	  media.playsInline = true;
+
+	} else {
+	  message.textContent = "Unsupported proof file type.";
+	  return;
+	}
 
   media.src = fileData.signedUrl;
   mediaContainer.appendChild(media);
