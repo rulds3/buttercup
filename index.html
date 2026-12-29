@@ -545,6 +545,7 @@ footer {
 <footer>
 </footer>
 
+
 <!-- ONESIGNAL PUSH NOTIFICATIONS -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 
@@ -562,30 +563,40 @@ footer {
 
     const subscribeButton = document.getElementById("subscribe-button");
 
-    if (subscribeButton) {
-      subscribeButton.addEventListener("click", async function() {
-        subscribeButton.disabled = true;
-        subscribeButton.textContent = "ENABLING NOTIFICATIONS...";
+    if (!subscribeButton) return;
 
-        try {
-          await OneSignal.User.PushSubscription.optIn();
-
-          if (OneSignal.User.PushSubscription.optedIn) {
-            subscribeButton.textContent = "✓ NOTIFICATIONS ENABLED";
-          } else {
-            subscribeButton.textContent = "🔔 TURN ON NOTIFICATIONS";
-            subscribeButton.disabled = false;
-          }
-        } catch (error) {
-          console.error("Notification setup failed:", error);
-          alert("Unable to enable notifications. Please try again.");
-          subscribeButton.textContent = "🔔 TURN ON NOTIFICATIONS";
-          subscribeButton.disabled = false;
-        }
-      });
+    function updateButton() {
+      if (OneSignal.User.PushSubscription.optedIn) {
+        subscribeButton.textContent = "✓ NOTIFICATIONS ON — TURN OFF";
+      } else {
+        subscribeButton.textContent = "🔔 TURN ON NOTIFICATIONS";
+      }
     }
+
+    updateButton();
+
+    subscribeButton.addEventListener("click", async function() {
+      subscribeButton.disabled = true;
+
+      try {
+        if (OneSignal.User.PushSubscription.optedIn) {
+          await OneSignal.User.PushSubscription.optOut();
+        } else {
+          await OneSignal.User.PushSubscription.optIn();
+        }
+
+        updateButton();
+
+      } catch (error) {
+        console.error("Notification setting failed:", error);
+        alert("Unable to change notification settings. Please try again.");
+      }
+
+      subscribeButton.disabled = false;
+    });
   });
 </script>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
