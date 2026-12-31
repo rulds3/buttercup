@@ -931,11 +931,11 @@ async function sendMessage() {
 
     await loadFeed(true);
 
-  } catch (error) {
-    console.error(error);
-    feedStatus.textContent =
-      "Message could not be sent. Please try again.";
-  } finally {
+} catch (error) {
+  console.error("Chat upload error:", error);
+  feedStatus.textContent =
+    "Upload failed: " + (error.message || "Unknown error");
+} finally {
     sendButton.disabled = false;
   }
 }
